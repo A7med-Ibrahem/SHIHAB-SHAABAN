@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ShihabShaaban.API/ShihabShaaban.API.csproj" />
+    <Project Path="src/ShihabShaaban.Application/ShihabShaaban.Application.csproj" />
+    <Project Path="src/ShihabShaaban.Domain/ShihabShaaban.Domain.csproj" />
+    <Project Path="src/ShihabShaaban.Infrastructure/ShihabShaaban.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ShihabShaaban.UnitTests/ShihabShaaban.UnitTests.csproj" />
+  </Folder>
+</Solution>

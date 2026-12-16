@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /login
+Disallow: /coach
+Disallow: /client
+Disallow: /api/
+
+Sitemap: https://shihabshaaban.com/sitemap.xml

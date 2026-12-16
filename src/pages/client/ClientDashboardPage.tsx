@@ -1,0 +1,325 @@
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  Dumbbell,
+  Mail,
+  Phone,
+  RefreshCw,
+  Salad,
+  TrendingUp,
+  UserRound,
+} from 'lucide-react'
+import { Avatar, Badge, Button, Card, CardContent, CardHeader, EmptyState, Spinner } from '@/components/ui'
+import { useAuth } from '@/features/auth/useAuth'
+import { getClientDashboard } from '@/features/client/api'
+import type { ClientDashboardDto } from '@/features/client/types'
+import { routePaths } from '@/routes/routePaths'
+
+function formatDate(value: string | null | undefined, locale: string): string {
+  if (!value) return '—'
+  const date = value.length <= 10 ? new Date(`${value}T00:00:00`) : new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(date)
+}
+
+function formatToday(locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date())
+}
+
+export function ClientDashboardPage() {
+  const { t, i18n } = useTranslation(['client', 'common'])
+  const { state } = useAuth()
+  const authUser = state.status === 'authenticated' ? state.user : null
+
+  const [data, setData] = useState<ClientDashboardDto | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await getClientDashboard()
+      setData(result)
+    } catch {
+      setError(t('client:dashboard.loadError'))
+    } finally {
+      setLoading(false)
+    }
+  }, [t])
+
+  useEffect(() => {
+    let mounted = true
+    async function run() {
+      setLoading(true)
+      setError(null)
+      try {
+        const result = await getClientDashboard()
+        if (mounted) setData(result)
+      } catch {
+        if (mounted) setError(t('client:dashboard.loadError'))
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    }
+    void run()
+    return () => { mounted = false }
+  }, [t])
+
+  const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
+  const displayName = (data?.profile.fullName?.trim() || authUser?.fullName?.trim() || t('client:clientAccount'))
+  const firstName = displayName.split(/\s+/)[0] || displayName
+
+  const completion = data?.profileCompletion
+  const completionColor = (completion?.percentage ?? 0) >= 100
+    ? 'bg-success'
+    : (completion?.percentage ?? 0) >= 60
+      ? 'bg-brand-primary'
+      : 'bg-warning'
+
+  const quickLinks = useMemo(() => ([
+    { to: routePaths.client.workout, label: t('client:items.workout'), icon: Dumbbell, description: t('client:dashboard.quickLinks.workout') },
+    { to: routePaths.client.nutrition, label: t('client:items.nutrition'), icon: Salad, description: t('client:dashboard.quickLinks.nutrition') },
+    { to: routePaths.client.progress, label: t('client:items.progress'), icon: TrendingUp, description: t('client:dashboard.quickLinks.progress') },
+    { to: routePaths.client.profile, label: t('client:items.profile'), icon: UserRound, description: t('client:dashboard.quickLinks.profile') },
+  ]), [t])
+
+  const completionLabel = (key: string) => t(`client:dashboard.completionItems.${key}`)
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl">
+        <div className="flex items-center gap-3 py-16 text-brand-text-secondary" role="status" aria-live="polite">
+          <Spinner size="md" />
+          <span className="text-body">{t('common:loading')}</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <div className="mx-auto max-w-6xl">
+        <Card>
+          <CardContent className="py-8">
+            <EmptyState
+              icon={<RefreshCw />}
+              title={t('client:dashboard.loadErrorTitle')}
+              description={error ?? t('client:dashboard.loadError')}
+              action={<Button variant="outline" onClick={() => void load()}>{t('common:retry')}</Button>}
+            />
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  const profile = data.profile
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Welcome */}
+      <Card className="overflow-hidden border-brand-border-strong bg-gradient-to-br from-brand-surface-elevated to-brand-surface">
+        <CardContent className="p-6 md:p-8">
+          <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <div className="flex min-w-0 items-start gap-4">
+              <Avatar name={displayName} alt="" size="lg" className="shrink-0" />
+              <div className="min-w-0">
+                <p className="text-overline uppercase tracking-[0.14em] text-brand-primary">{t('client:dashboard.eyebrow')}</p>
+                <h2 className="mt-2 text-h2 text-brand-text break-words">
+                  {t('client:dashboard.welcome', { name: firstName })}
+                </h2>
+                <p className="mt-2 max-w-2xl text-body text-brand-text-secondary">
+                  {t('client:dashboard.welcomeMessage')}
+                </p>
+                <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-brand-background/40 px-3 py-2 text-caption text-brand-text-muted">
+                  <CalendarDays aria-hidden="true" className="size-4 text-brand-primary" />
+                  <span>{formatToday(locale)}</span>
+                </div>
+              </div>
+            </div>
+            <Link
+              to={routePaths.client.profile}
+              className="inline-flex items-center gap-2 self-start rounded-md border border-brand-border px-4 py-2.5 text-label font-medium text-brand-text hover:bg-brand-surface-muted transition-colors"
+            >
+              <UserRound aria-hidden="true" className="size-4" />
+              {t('client:dashboard.viewProfile')}
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Account overview */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <UserRound aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('client:dashboard.accountOverview')}
+            </h3>
+            <p className="mt-1 text-body-small text-brand-text-secondary">{t('client:dashboard.accountOverviewDesc')}</p>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="text-caption text-brand-text-muted">{t('common:fields.fullName')}</dt>
+                <dd className="mt-1 text-body font-medium text-brand-text break-words">{profile.fullName}</dd>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="flex items-center gap-2 text-caption text-brand-text-muted"><Mail aria-hidden="true" className="size-3.5" />{t('common:fields.email')}</dt>
+                <dd className="mt-1 text-body font-medium text-brand-text break-all">{profile.email}</dd>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="flex items-center gap-2 text-caption text-brand-text-muted"><Phone aria-hidden="true" className="size-3.5" />{t('client:dashboard.phone')}</dt>
+                <dd className="mt-1 text-body font-medium text-brand-text">{profile.phoneNumber || t('client:dashboard.notProvided')}</dd>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="text-caption text-brand-text-muted">{t('client:dashboard.accountStatus')}</dt>
+                <dd className="mt-2">
+                  <Badge variant={profile.isActive ? 'success' : 'error'}>
+                    {profile.isActive ? t('client:dashboard.active') : t('client:dashboard.inactive')}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="text-caption text-brand-text-muted">{t('client:dashboard.memberSince')}</dt>
+                <dd className="mt-1 text-body font-medium text-brand-text">{formatDate(profile.createdAtUtc, locale)}</dd>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/30 p-4">
+                <dt className="text-caption text-brand-text-muted">{t('client:dashboard.coachingLabel')}</dt>
+                <dd className="mt-1 text-body font-medium text-brand-text">{t('client:dashboard.coachingValue')}</dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+
+        {/* Profile completion */}
+        <Card>
+          <CardHeader>
+            <h3 className="text-h4 text-brand-text">{t('client:dashboard.profileCompletion')}</h3>
+            <p className="mt-1 text-body-small text-brand-text-secondary">{t('client:dashboard.profileCompletionDesc')}</p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="text-label font-semibold text-brand-text">{completion?.percentage ?? 0}%</span>
+                <span className="text-caption text-brand-text-muted">
+                  {t('client:dashboard.completedCount', { completed: completion?.completedCount ?? 0, total: completion?.totalCount ?? 0 })}
+                </span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-brand-surface-muted" aria-hidden="true">
+                <div className={`h-full rounded-full transition-all ${completionColor}`} style={{ width: `${completion?.percentage ?? 0}%` }} />
+              </div>
+            </div>
+
+            <ul className="space-y-2">
+              {(completion?.items ?? []).map((item) => (
+                <li key={item.key} className="flex items-center gap-2 text-body-small">
+                  {item.completed
+                    ? <CheckCircle2 aria-hidden="true" className="size-4 shrink-0 text-success" />
+                    : <Circle aria-hidden="true" className="size-4 shrink-0 text-brand-text-muted" />}
+                  <span className={item.completed ? 'text-brand-text-secondary' : 'text-brand-text'}>{completionLabel(item.key)}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              to={routePaths.client.profile}
+              className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover transition-colors"
+            >
+              {t('client:dashboard.completeProfile')}
+              <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick navigation */}
+      <div>
+        <div className="mb-3">
+          <h3 className="text-h4 text-brand-text">{t('client:dashboard.quickAccess')}</h3>
+          <p className="mt-1 text-body-small text-brand-text-secondary">{t('client:dashboard.quickAccessDesc')}</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {quickLinks.map((item) => (
+            <Link key={item.to} to={item.to} className="group rounded-xl border border-brand-border bg-brand-surface p-5 transition-colors hover:border-brand-border-strong hover:bg-brand-surface-elevated focus-visible:shadow-focus focus-visible:outline-none">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-brand-primary-subtle text-brand-primary">
+                  <item.icon aria-hidden="true" className="size-5" />
+                </div>
+                <ArrowRight aria-hidden="true" className="size-4 text-brand-text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
+              </div>
+              <p className="mt-4 text-label font-semibold text-brand-text">{item.label}</p>
+              <p className="mt-1 text-caption text-brand-text-secondary">{item.description}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Workout / Nutrition / Progress (honest empty states - no real systems yet) */}
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <Dumbbell aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('client:dashboard.workoutTitle')}
+            </h3>
+          </CardHeader>
+          <CardContent>
+            <EmptyState
+              icon={<Dumbbell />}
+              title={t('client:dashboard.noWorkoutTitle')}
+              description={t('client:dashboard.noWorkoutDesc')}
+              action={<Link to={routePaths.client.workout} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
+              className="py-6"
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <Salad aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('client:dashboard.nutritionTitle')}
+            </h3>
+          </CardHeader>
+          <CardContent>
+            <EmptyState
+              icon={<Salad />}
+              title={t('client:dashboard.noNutritionTitle')}
+              description={t('client:dashboard.noNutritionDesc')}
+              action={<Link to={routePaths.client.nutrition} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
+              className="py-6"
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <TrendingUp aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('client:dashboard.progressTitle')}
+            </h3>
+          </CardHeader>
+          <CardContent>
+            <EmptyState
+              icon={<ClipboardList />}
+              title={t('client:dashboard.noProgressTitle')}
+              description={t('client:dashboard.noProgressDesc')}
+              action={<Link to={routePaths.client.progress} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
+              className="py-6"
+            />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+

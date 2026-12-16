@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+
+/* Documentation examples are prose, not application markup. */
+@source not '../../docs/**';
+
+/*
+ * Tailwind theme tokens reference the CSS custom properties published by
+ * applyBrandToDocument(). All values live in src/config/brand.ts only.
+ */
+@theme inline {
+  /* Core and extended brand colors */
+  --color-brand-background: var(--brand-background);
+  --color-brand-background-secondary: var(--brand-background-secondary);
+  --color-brand-background-elevated: var(--brand-background-elevated);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-surface-elevated: var(--brand-surface-elevated);
+  --color-brand-surface-muted: var(--brand-surface-muted);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-primary-active: var(--brand-primary-active);
+  --color-brand-primary-subtle: var(--brand-primary-subtle);
+  --color-brand-text: var(--brand-text);
+  --color-brand-text-secondary: var(--brand-text-secondary);
+  --color-brand-text-muted: var(--brand-text-muted);
+  --color-brand-muted: var(--brand-text-muted);
+  --color-brand-text-inverse: var(--brand-text-inverse);
+  --color-brand-border: var(--brand-border);
+  --color-brand-border-subtle: var(--brand-border-subtle);
+  --color-brand-border-strong: var(--brand-border-strong);
+
+  /* Semantic status colors */
+  --color-success: var(--brand-success);
+  --color-success-background: var(--brand-success-background);
+  --color-success-border: var(--brand-success-border);
+  --color-success-text: var(--brand-success-text);
+  --color-warning: var(--brand-warning);
+  --color-warning-background: var(--brand-warning-background);
+  --color-warning-border: var(--brand-warning-border);
+  --color-warning-text: var(--brand-warning-text);
+  --color-error: var(--brand-error);
+  --color-error-background: var(--brand-error-background);
+  --color-error-border: var(--brand-error-border);
+  --color-error-text: var(--brand-error-text);
+  --color-info: var(--brand-info);
+  --color-info-background: var(--brand-info-background);
+  --color-info-border: var(--brand-info-border);
+  --color-info-text: var(--brand-info-text);
+
+  /* Font families (sans follows the active language) */
+  --font-sans: var(--brand-font-active, var(--brand-font-en));
+  --font-arabic: var(--brand-font-ar);
+
+  /* Typography scale (size + weight + line height + letter spacing) */
+  --text-display: var(--brand-type-display-size);
+  --text-display--font-weight: var(--brand-type-display-weight);
+  --text-display--line-height: var(--brand-type-display-leading);
+  --text-display--letter-spacing: var(--brand-type-display-tracking);
+  --text-h1: var(--brand-type-h1-size);
+  --text-h1--font-weight: var(--brand-type-h1-weight);
+  --text-h1--line-height: var(--brand-type-h1-leading);
+  --text-h1--letter-spacing: var(--brand-type-h1-tracking);
+  --text-h2: var(--brand-type-h2-size);
+  --text-h2--font-weight: var(--brand-type-h2-weight);
+  --text-h2--line-height: var(--brand-type-h2-leading);
+  --text-h2--letter-spacing: var(--brand-type-h2-tracking);
+  --text-h3: var(--brand-type-h3-size);
+  --text-h3--font-weight: var(--brand-type-h3-weight);
+  --text-h3--line-height: var(--brand-type-h3-leading);
+  --text-h3--letter-spacing: var(--brand-type-h3-tracking);
+  --text-h4: var(--brand-type-h4-size);
+  --text-h4--font-weight: var(--brand-type-h4-weight);
+  --text-h4--line-height: var(--brand-type-h4-leading);
+  --text-h4--letter-spacing: var(--brand-type-h4-tracking);
+  --text-body-large: var(--brand-type-body-large-size);
+  --text-body-large--font-weight: var(--brand-type-body-large-weight);
+  --text-body-large--line-height: var(--brand-type-body-large-leading);
+  --text-body-large--letter-spacing: var(--brand-type-body-large-tracking);
+  --text-body: var(--brand-type-body-size);
+  --text-body--font-weight: var(--brand-type-body-weight);
+  --text-body--line-height: var(--brand-type-body-leading);
+  --text-body--letter-spacing: var(--brand-type-body-tracking);
+  --text-body-small: var(--brand-type-body-small-size);
+  --text-body-small--font-weight: var(--brand-type-body-small-weight);
+  --text-body-small--line-height: var(--brand-type-body-small-leading);
+  --text-body-small--letter-spacing: var(--brand-type-body-small-tracking);
+  --text-caption: var(--brand-type-caption-size);
+  --text-caption--font-weight: var(--brand-type-caption-weight);
+  --text-caption--line-height: var(--brand-type-caption-leading);
+  --text-caption--letter-spacing: var(--brand-type-caption-tracking);
+  --text-label: var(--brand-type-label-size);
+  --text-label--font-weight: var(--brand-type-label-weight);
+  --text-label--line-height: var(--brand-type-label-leading);
+  --text-label--letter-spacing: var(--brand-type-label-tracking);
+  --text-overline: var(--brand-type-overline-size);
+  --text-overline--font-weight: var(--brand-type-overline-weight);
+  --text-overline--line-height: var(--brand-type-overline-leading);
+  --text-overline--letter-spacing: var(--brand-type-overline-tracking);
+
+  /* 4px-based spacing progression: p-1 = 4px ... p-20 = 80px */
+  --spacing: var(--brand-space-1);
+
+  /* Radii */
+  --radius-sm: var(--brand-radius-sm);
+  --radius-md: var(--brand-radius-md);
+  --radius-lg: var(--brand-radius-lg);
+  --radius-xl: var(--brand-radius-xl);
+  --radius-card: var(--brand-radius-card);
+  --radius-modal: var(--brand-radius-modal);
+  --radius-full: var(--brand-radius-full);
+
+  /* Elevation */
+  --shadow-subtle: var(--brand-shadow-subtle);
+  --shadow-card: var(--brand-shadow-card);
+  --shadow-dropdown: var(--brand-shadow-dropdown);
+  --shadow-modal: var(--brand-shadow-modal);
+  --shadow-focus: var(--brand-shadow-focus);
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--brand-background);
+    color: var(--brand-text);
+    font-family: var(--brand-font-active, var(--brand-font-en));
+    font-size: var(--brand-type-body-size);
+    line-height: var(--brand-type-body-leading);
+    text-align: start;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  ::selection {
+    background-color: var(--brand-primary-subtle);
+    color: var(--brand-text);
+  }
+}
