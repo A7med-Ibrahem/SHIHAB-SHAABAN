@@ -16,3 +16,14 @@ PRODUCTION-JWT-SETUP.local.md
 # Test artifacts
 test-results/
 playwright-report/
+
+# Backend publish outputs and local secrets
+backend/publish/
+backend/publish-check/
+publish/
+publish-check/
+backend/**/appsettings.Production.json
+!backend/**/appsettings.Production.json.example
+backend/src/**/Properties/PublishProfiles/
+*.pubxml.user
+

@@ -18,7 +18,7 @@ public class ClientManagementServiceTests
         return new AppDbContext(options);
     }
 
-    private static ClientManagementService CreateService(AppDbContext db) => new(db, new PasswordHasherService());
+    private static ClientManagementService CreateService(AppDbContext db) => new(db, new PasswordHasherService(Microsoft.Extensions.Logging.Abstractions.NullLogger<PasswordHasherService>.Instance));
 
     [Fact]
     public async Task CreateClientAsync_CreatesClientUserAndProfile()
@@ -220,3 +220,4 @@ public class ClientManagementServiceTests
         Assert.Null(await service.GetDashboardAsync(coachId, CancellationToken.None));
     }
 }
+

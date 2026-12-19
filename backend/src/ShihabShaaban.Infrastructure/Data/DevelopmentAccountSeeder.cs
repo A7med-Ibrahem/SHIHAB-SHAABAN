@@ -18,8 +18,7 @@ public sealed class DevelopmentAccountSeeder(
 {
     public async Task SeedAsync(IConfiguration configuration, bool isDevelopment, CancellationToken ct = default)
     {
-        var allowNonDevelopment = configuration.GetValue<bool>("DevelopmentAccounts:AllowNonDevelopmentSeed");
-        if (!isDevelopment && !allowNonDevelopment)
+        if (!isDevelopment)
         {
             logger.LogInformation("Development account seed skipped because the environment is not Development.");
             return;

@@ -1,6 +1,10 @@
-bin/
+﻿bin/
 obj/
 *.user
 *.suo
 .vs/
 appsettings.*.local.json
+**/appsettings.Production.json
+!**/appsettings.Production.json.example
+publish/
+publish-check/

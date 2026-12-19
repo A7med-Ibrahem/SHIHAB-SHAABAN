@@ -98,3 +98,6 @@ The project has a real, working frontend public website plus a real backend-back
 - Added read-only `/client/profile` page (own data only, no administrative fields).
 - Added ClientOnly `GET /api/v1/client/dashboard` endpoint DTOs/service method; no DB migration.
 - Verified: frontend typecheck/lint/build PASS; backend build PASS (0 errors, pre-existing NuGet advisories); backend tests 18/18 PASS; browser login + dashboard/profile (EN + AR/RTL, mobile viewport) PASS; authorization checks PASS (403/403/401 as documented).
+
+## 2026-12-19 update
+- Startup hardened: server-only appsettings.Production.json (optional) + stable web.config + clear JWT/startup validation + startup config presence log. Login 500 diagnostics: Diagnostics:ExposeErrorDetails flag (default false) + /api/v1/health/db + version/build in /api/v1/health. PasswordHasher invalid hash returns false (no 500). create-coach CLI added. Vercel-ready: vercel.json rewrite+SPA fallback, env.ts supports empty VITE_API_BASE_URL for same-origin. Leaked prod DB password removed from repo appsettings files (rotate on host). See docs/DEPLOYMENT.md and TASK_HISTORY entry 2026-12-19.

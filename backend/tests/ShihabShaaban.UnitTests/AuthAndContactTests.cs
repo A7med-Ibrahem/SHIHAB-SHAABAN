@@ -14,7 +14,7 @@ public class PasswordHasherServiceTests
     [Fact]
     public void Hash_And_Verify_RoundTrip()
     {
-        var hasher = new PasswordHasherService();
+        var hasher = new PasswordHasherService(Microsoft.Extensions.Logging.Abstractions.NullLogger<PasswordHasherService>.Instance);
         var hash = hasher.HashPassword("StrongPass!123");
 
         Assert.NotEqual("StrongPass!123", hash);

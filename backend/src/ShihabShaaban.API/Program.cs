@@ -1,21 +1,31 @@
+﻿using System.Reflection;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using ShihabShaaban.Application.Interfaces;
 using ShihabShaaban.Domain.Enums;
 using ShihabShaaban.Infrastructure.Auth;
+using ShihabShaaban.Infrastructure.Bootstrap;
 using ShihabShaaban.Infrastructure.Data;
 using ShihabShaaban.Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// WebApplication.CreateBuilder loads environment variables by default.
-// The hosting variable Jwt__SigningKey maps to configuration key Jwt:SigningKey
-// and takes precedence over appsettings.json. No production secret is stored in source control.
+// WebApplication.CreateBuilder loads appsettings.json, appsettings.{Environment}.json,
+// user secrets (Development), environment variables, and command-line args by default.
+// The hosting variable Jwt__SigningKey maps to configuration key Jwt:SigningKey.
+// No production secret is stored in source control.
+// Load Production secrets file only in Production. Local Development must keep using appsettings.Development.json / user-secrets.
+if (builder.Environment.IsProduction())
+{
+    builder.Configuration.AddJsonFile("appsettings.Production.json", optional: true, reloadOnChange: false);
+}
 builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.AddControllers();
@@ -56,30 +66,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 var jwtOptions = new JwtOptions();
 builder.Configuration.GetSection(JwtOptions.SectionName).Bind(jwtOptions);
-
-if (string.IsNullOrWhiteSpace(jwtOptions.Issuer) || string.IsNullOrWhiteSpace(jwtOptions.Audience))
-{
-    throw new InvalidOperationException(
-        "JWT configuration is invalid. Configure Jwt:Issuer and Jwt:Audience (hosting variables Jwt__Issuer and Jwt__Audience).");
-}
-
-if (string.IsNullOrWhiteSpace(jwtOptions.SigningKey))
-{
-    throw new InvalidOperationException(
-        "JWT signing key is missing. Set the hosting environment variable Jwt__SigningKey (configuration key Jwt:SigningKey) to a secure random key of at least 32 UTF-8 bytes.");
-}
-
-if (Encoding.UTF8.GetByteCount(jwtOptions.SigningKey) < 32)
-{
-    throw new InvalidOperationException(
-        "JWT signing key is invalid. Jwt__SigningKey must contain at least 32 UTF-8 bytes (256 bits) for HS256.");
-}
-
-if (jwtOptions.AccessTokenMinutes <= 0 || jwtOptions.RefreshTokenDays <= 0)
-{
-    throw new InvalidOperationException(
-        "JWT lifetime configuration is invalid. Jwt:AccessTokenMinutes and Jwt:RefreshTokenDays must be greater than zero.");
-}
+StartupValidation.ValidateJwtOptions(jwtOptions);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -93,7 +80,7 @@ builder.Services
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtOptions.Issuer,
             ValidAudience = jwtOptions.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey ?? string.Empty)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
             ClockSkew = TimeSpan.FromSeconds(30)
         };
 
@@ -129,13 +116,30 @@ builder.Services.AddAuthorization(options =>
 });
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+var allowVercelPreview = builder.Configuration.GetValue<bool>("Cors:AllowVercelPreview");
+var vercelPreviewPrefix = (builder.Configuration["Cors:VercelPreviewProjectPrefix"] ?? "shihab-shaaban").Trim().ToLowerInvariant();
+
+static bool IsAllowedVercelPreviewOrigin(string origin, string projectPrefix)
+{
+    if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
+    if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+    var host = uri.Host.ToLowerInvariant();
+    // Allow only preview hostnames that belong to this project (e.g. shihab-shaaban-*.vercel.app).
+    return host.EndsWith(".vercel.app", StringComparison.Ordinal) &&
+           host.StartsWith(projectPrefix + "-", StringComparison.Ordinal);
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
-        if (allowedOrigins.Length > 0)
+        if (allowedOrigins.Length > 0 || allowVercelPreview)
         {
-            policy.WithOrigins(allowedOrigins)
+            policy.SetIsOriginAllowed(origin =>
+                {
+                    if (allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)) return true;
+                    return allowVercelPreview && IsAllowedVercelPreviewOrigin(origin, vercelPreviewPrefix);
+                })
                 .AllowAnyHeader()
                 .AllowAnyMethod();
         }
@@ -172,10 +176,44 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst
             }));
+    options.AddPolicy("auth-refresh", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            }));
+    options.AddPolicy("auth-logout", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            }));
 });
 
 var app = builder.Build();
 
+try
+{
+    StartupValidation.ValidateProductionSecrets(
+        app.Environment.EnvironmentName,
+        app.Configuration.GetConnectionString("DefaultConnection"));
+}
+catch (InvalidOperationException ex)
+{
+    app.Logger.LogCritical("Startup configuration error: {SettingName} still contains the placeholder password. {Message}",
+        "ConnectionStrings:DefaultConnection", ex.Message);
+    throw;
+}
+
+var exposeErrorDetails = app.Configuration.GetValue<bool>("Diagnostics:ExposeErrorDetails");
 app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>
@@ -187,26 +225,60 @@ app.UseExceptionHandler(errorApp =>
             logger.LogError(feature.Error, "Unhandled exception");
         }
 
+        // Default: generic detail only. When Diagnostics:ExposeErrorDetails=true (temporary debugging),
+        // include exception type + message only (never stack trace, never connection string).
+        string detail;
+        if (exposeErrorDetails && feature?.Error is not null)
+        {
+            detail = $"ExceptionType: {feature.Error.GetType().Name}; Message: {feature.Error.Message}";
+        }
+        else
+        {
+            detail = app.Environment.IsDevelopment() && feature?.Error is not null
+                ? feature.Error.Message
+                : "Please try again later.";
+        }
+
         var problem = Results.Problem(
             title: "An unexpected error occurred.",
             statusCode: StatusCodes.Status500InternalServerError,
-            detail: app.Environment.IsDevelopment() ? feature?.Error.Message : "Please try again later.");
+            detail: detail);
         await problem.ExecuteAsync(context);
     });
 });
 
-
+var swaggerEnabled = app.Configuration.GetValue<bool?>("Swagger:Enabled") ?? app.Environment.IsDevelopment();
+if (swaggerEnabled)
+{
     app.UseSwagger();
     app.UseSwaggerUI();
+}
 
+// Forwarded headers MUST run before RateLimiter so RemoteIpAddress reflects the real client IP
+// when hosted behind a proxy. KnownIPNetworks/Proxies are cleared so the shared host's proxy is trusted.
+var forwardedHeadersOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
-app.UseHttpsRedirection();
+// HTTPS redirect is disabled by default because the current host is HTTP-only; redirecting breaks CORS preflight.
+// Enable only when the host has valid HTTPS (set Https:Redirect=true).
+if (app.Configuration.GetValue<bool>("Https:Redirect"))
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseCors("Frontend");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+LogStartupConfiguration(app);
 
 if (args.Contains("--migrate"))
 {
@@ -220,12 +292,47 @@ if (args.Contains("--seed-only"))
     return;
 }
 
+if (args.Contains("--create-coach"))
+{
+    await CreateCoachAsync(app);
+    return;
+}
+
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Database:AutoMigrateOnStartup"))
 {
     await ApplyMigrationsAndSeedAsync(app);
 }
 
 app.Run();
+
+static void LogStartupConfiguration(WebApplication app)
+{
+    var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
+    var config = app.Configuration;
+    var connectionConfigured = !string.IsNullOrWhiteSpace(config.GetConnectionString("DefaultConnection"));
+    var jwtIssuerConfigured = !string.IsNullOrWhiteSpace(config["Jwt:Issuer"]);
+    var jwtAudienceConfigured = !string.IsNullOrWhiteSpace(config["Jwt:Audience"]);
+    var jwtSigningKeyConfigured = !string.IsNullOrWhiteSpace(config["Jwt:SigningKey"]);
+    var jwtSigningKeyLengthBytes = string.IsNullOrEmpty(config["Jwt:SigningKey"])
+        ? 0
+        : Encoding.UTF8.GetByteCount(config["Jwt:SigningKey"]!);
+    var corsOriginsCount = config.GetSection("Cors:AllowedOrigins").Get<string[]>()?.Length ?? 0;
+    var swaggerEnabled = config.GetValue<bool?>("Swagger:Enabled") ?? app.Environment.IsDevelopment();
+    var httpsRedirect = config.GetValue<bool>("Https:Redirect");
+
+    // Names/presence only. NEVER log secret values.
+    logger.LogInformation(
+        "Startup config (names only): Environment={Environment}, ConnectionStrings:DefaultConnection={ConnectionConfigured}, Jwt:Issuer={JwtIssuerConfigured}, Jwt:Audience={JwtAudienceConfigured}, Jwt:SigningKey={JwtSigningKeyConfigured}, Jwt:SigningKeyLengthBytes={JwtSigningKeyLengthBytes}, Cors:AllowedOriginsCount={CorsOriginsCount}, Swagger:Enabled={SwaggerEnabled}, Https:Redirect={HttpsRedirect}",
+        app.Environment.EnvironmentName,
+        connectionConfigured,
+        jwtIssuerConfigured,
+        jwtAudienceConfigured,
+        jwtSigningKeyConfigured,
+        jwtSigningKeyLengthBytes,
+        corsOriginsCount,
+        swaggerEnabled,
+        httpsRedirect);
+}
 
 static async Task ApplyMigrationsAndSeedAsync(WebApplication app)
 {
@@ -250,6 +357,17 @@ static async Task SeedOnlyAsync(WebApplication app)
 
     await seeder.SeedAsync(config, app.Environment.IsDevelopment());
     logger.LogInformation("Seed-only run completed (no migrations applied).");
+}
+
+static async Task CreateCoachAsync(WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
+
+    await CoachBootstrapper.CreateOrResetCoachAsync(config, db, passwordHasher, logger);
 }
 
 public partial class Program { }

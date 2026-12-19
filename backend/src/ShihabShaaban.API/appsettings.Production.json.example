@@ -1,0 +1,32 @@
+﻿{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=YOUR_SQL_SERVER;Database=YOUR_DB;User Id=YOUR_DB_USER;Password=YOUR_DB_PASSWORD;Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True;"
+  },
+  "Jwt": {
+    "Issuer": "ShihabShaaban.Api",
+    "Audience": "ShihabShaaban.Frontend",
+    "SigningKey": "PUT-A-RANDOM-64-CHAR-KEY-HERE-MINIMUM-32-BYTES",
+    "AccessTokenMinutes": 15,
+    "RefreshTokenDays": 14
+  },
+  "Cors": {
+    "AllowedOrigins": [
+      "https://YOUR-FRONTEND-DOMAIN.vercel.app",
+      "https://www.YOUR-DOMAIN.com"
+    ],
+    "AllowVercelPreview": false,
+    "VercelPreviewProjectPrefix": "shihab-shaaban"
+  },
+  "Https": {
+    "Redirect": false
+  },
+  "Swagger": {
+    "Enabled": false
+  },
+  "Diagnostics": {
+    "ExposeErrorDetails": false
+  },
+  "Database": {
+    "AutoMigrateOnStartup": false
+  }
+}

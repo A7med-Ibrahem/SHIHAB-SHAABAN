@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using ShihabShaaban.Domain.Entities;
@@ -17,7 +17,7 @@ public class DevelopmentAccountSeederTests
     public async Task SeedAsync_CreatesBothAccounts_WithHashedPasswords_AndMinimalClientProfile()
     {
         using var db = CreateDb();
-        var hasher = new PasswordHasherService();
+        var hasher = new PasswordHasherService(Microsoft.Extensions.Logging.Abstractions.NullLogger<PasswordHasherService>.Instance);
         var seeder = CreateSeeder(db, hasher);
         var coachPassword = Guid.NewGuid().ToString("N");
         var clientPassword = Guid.NewGuid().ToString("N");
@@ -55,7 +55,7 @@ public class DevelopmentAccountSeederTests
     public async Task SeedAsync_IsIdempotent_AndNeverResetsExistingPasswords()
     {
         using var db = CreateDb();
-        var hasher = new PasswordHasherService();
+        var hasher = new PasswordHasherService(Microsoft.Extensions.Logging.Abstractions.NullLogger<PasswordHasherService>.Instance);
         var seeder = CreateSeeder(db, hasher);
         var firstCoachPassword = Guid.NewGuid().ToString("N");
         var firstClientPassword = Guid.NewGuid().ToString("N");
@@ -86,7 +86,7 @@ public class DevelopmentAccountSeederTests
     public async Task SeedAsync_OutsideDevelopment_CreatesNoAccounts()
     {
         using var db = CreateDb();
-        var seeder = CreateSeeder(db, new PasswordHasherService());
+        var seeder = CreateSeeder(db, new PasswordHasherService(Microsoft.Extensions.Logging.Abstractions.NullLogger<PasswordHasherService>.Instance));
 
         await seeder.SeedAsync(
             CreateConfig(Guid.NewGuid().ToString("N"), Guid.NewGuid().ToString("N")),
@@ -121,3 +121,4 @@ public class DevelopmentAccountSeederTests
             })
             .Build();
 }
+

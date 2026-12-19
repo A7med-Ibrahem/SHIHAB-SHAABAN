@@ -1,4 +1,4 @@
-# Backend and Database
+﻿# Backend and Database
 
 ## Status
 Backend foundation is **implemented**. Domain business modules beyond auth/contact/client-profile seed are **not implemented**.
@@ -15,7 +15,8 @@ Backend foundation is **implemented**. Domain business modules beyond auth/conta
 ## API endpoints (actual)
 | Method | Route | Auth | Rate limit | Purpose |
 |---|---|---|---|---|
-| GET | `/api/v1/health` | Anonymous | None | Health check (`{status:"ok", timestampUtc}`) |
+| GET | `/api/v1/health` | Anonymous | None | Health check (`status`, `timestampUtc`, `version`, `buildTimeUtc`) 
+| GET | `/api/v1/health/db` | Anonymous | None | DB connectivity check (`connected`/`unreachable`/`error`, no secrets)  |
 | POST | `/api/v1/contact-messages` | Anonymous | `contact-submit` 5/10min/IP | Create contact message |
 | GET | `/api/v1/contact-messages` | `CoachOnly` | None | Paged/filter/search/sort inbox list |
 | GET | `/api/v1/contact-messages/summary` | `CoachOnly` | None | Status counts |
@@ -98,7 +99,7 @@ Backend foundation is **implemented**. Domain business modules beyond auth/conta
 ## Security/caveats
 - No secrets/password hashes exposed by DTO responses.
 - Login generic error prevents user enumeration.
-- Refresh tokens in JSON body (not HttpOnly cookie) — SPA tradeoff.
+- Refresh tokens in JSON body (not HttpOnly cookie) â€” SPA tradeoff.
 - No refresh/logout rate limit; login and contact-submit are rate-limited.
 - `DevelopmentAccounts` must come from user-secrets/env vars, never committed real passwords.
 - NuGet advisories observed: `Microsoft.Extensions.Identity.Core` / transitive `System.Security.Cryptography.Pkcs` (review before production). 
@@ -137,6 +138,7 @@ dotnet run --project src/ShihabShaaban.API --launch-profile http
 - Added `GET /api/v1/client/dashboard` (`ClientOnly`) in `ClientDashboardController.cs`; client identity is read from JWT claims (`ClaimTypes.NameIdentifier`/`sub`), never from a client-supplied ID.
 - DTOs: `ClientDashboardDto`, `ClientDashboardProfileDto`, `ClientProfileCompletionDto`, `ClientProfileCompletionItemDto` in `Application/DTOs/Clients/ClientDashboardDtos.cs`.
 - Service: `IClientManagementService.GetDashboardAsync(Guid clientUserId, CancellationToken)` implemented in `ClientManagementService.cs`; reuses `User` + `ClientProfile` with `AsNoTracking`/`Include`. No schema/migration changes.
-- Profile completion rule (explicit): 5 fields — full name, email, phone number, date of birth, gender. Percentage = completed / 5; core identity fields are full name + email. Optional/private coach notes are excluded.
+- Profile completion rule (explicit): 5 fields â€” full name, email, phone number, date of birth, gender. Percentage = completed / 5; core identity fields are full name + email. Optional/private coach notes are excluded.
 - Workout/nutrition/progress systems do not exist yet; dashboard response intentionally has no invented values. Frontend shows honest empty states and keeps sections ready for future tasks.
 - Authorization verified live: Client -> `/api/v1/coach/clients` = 403; Coach -> `/api/v1/client/dashboard` = 403; unauthenticated -> `/api/v1/client/dashboard` = 401; Client -> own dashboard = 200.
+

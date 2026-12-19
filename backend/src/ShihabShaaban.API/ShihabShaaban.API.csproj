@@ -13,7 +13,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.1">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -23,6 +23,14 @@
   <ItemGroup>
     <ProjectReference Include="..\ShihabShaaban.Application\ShihabShaaban.Application.csproj" />
     <ProjectReference Include="..\ShihabShaaban.Infrastructure\ShihabShaaban.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local-only production secrets file (gitignored). Included in publish/Web Deploy only when it exists on this machine.
+         Never copied to local Debug/build output, and local dev (ASPNETCORE_ENVIRONMENT=Development) does not load it. -->
+    <Content Update="appsettings.Production.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" Condition="Exists('appsettings.Production.json')" />
+    <Content Update="appsettings.Production.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" Condition="!Exists('appsettings.Production.json')" />
+    <None Update="appsettings.Production.json.example" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
 </Project>
