@@ -16,7 +16,8 @@ export const coachEmail = process.env.E2E_COACH_EMAIL ?? 'coach@shihab.local'
 export const coachPassword = requiredEnv('E2E_COACH_PASSWORD')
 export const clientEmail = process.env.E2E_CLIENT_EMAIL ?? 'client@shihab.local'
 export const clientPassword = requiredEnv('E2E_CLIENT_PASSWORD')
-export const apiBaseUrl = process.env.E2E_API_BASE_URL ?? 'http://localhost:5180'
+export const apiBaseUrl =
+  process.env.E2E_API_BASE_URL ?? process.env.VITE_API_BASE_URL ?? 'http://shihab-shaaban.flyasp.net'
 
 const createdIdsFile = fileURLToPath(new URL('./created-message-ids.txt', import.meta.url))
 

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const apiBaseUrl = process.env.E2E_API_BASE_URL ?? 'http://localhost:5180'
+const apiBaseUrl =
+  process.env.E2E_API_BASE_URL ?? process.env.VITE_API_BASE_URL ?? 'http://shihab-shaaban.flyasp.net'
 
 export default defineConfig({
   testDir: './e2e',

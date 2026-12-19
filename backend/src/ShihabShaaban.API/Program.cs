@@ -13,6 +13,11 @@ using ShihabShaaban.Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// WebApplication.CreateBuilder loads environment variables by default.
+// The hosting variable Jwt__SigningKey maps to configuration key Jwt:SigningKey
+// and takes precedence over appsettings.json. No production secret is stored in source control.
+builder.Configuration.AddEnvironmentVariables();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -51,11 +56,29 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 var jwtOptions = new JwtOptions();
 builder.Configuration.GetSection(JwtOptions.SectionName).Bind(jwtOptions);
-if (string.IsNullOrWhiteSpace(jwtOptions.SigningKey) ||
-    string.IsNullOrWhiteSpace(jwtOptions.Issuer) ||
-    string.IsNullOrWhiteSpace(jwtOptions.Audience))
+
+if (string.IsNullOrWhiteSpace(jwtOptions.Issuer) || string.IsNullOrWhiteSpace(jwtOptions.Audience))
 {
-    throw new InvalidOperationException("JWT configuration is missing. Configure Jwt:Issuer, Jwt:Audience, and Jwt:SigningKey.");
+    throw new InvalidOperationException(
+        "JWT configuration is invalid. Configure Jwt:Issuer and Jwt:Audience (hosting variables Jwt__Issuer and Jwt__Audience).");
+}
+
+if (string.IsNullOrWhiteSpace(jwtOptions.SigningKey))
+{
+    throw new InvalidOperationException(
+        "JWT signing key is missing. Set the hosting environment variable Jwt__SigningKey (configuration key Jwt:SigningKey) to a secure random key of at least 32 UTF-8 bytes.");
+}
+
+if (Encoding.UTF8.GetByteCount(jwtOptions.SigningKey) < 32)
+{
+    throw new InvalidOperationException(
+        "JWT signing key is invalid. Jwt__SigningKey must contain at least 32 UTF-8 bytes (256 bits) for HS256.");
+}
+
+if (jwtOptions.AccessTokenMinutes <= 0 || jwtOptions.RefreshTokenDays <= 0)
+{
+    throw new InvalidOperationException(
+        "JWT lifetime configuration is invalid. Jwt:AccessTokenMinutes and Jwt:RefreshTokenDays must be greater than zero.");
 }
 
 builder.Services
@@ -172,11 +195,10 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-if (app.Environment.IsDevelopment())
-{
+
     app.UseSwagger();
     app.UseSwaggerUI();
-}
+
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
@@ -189,6 +211,12 @@ app.MapControllers();
 if (args.Contains("--migrate"))
 {
     await ApplyMigrationsAndSeedAsync(app);
+    return;
+}
+
+if (args.Contains("--seed-only"))
+{
+    await SeedOnlyAsync(app);
     return;
 }
 
@@ -211,6 +239,17 @@ static async Task ApplyMigrationsAndSeedAsync(WebApplication app)
     logger.LogInformation("Database migrations applied.");
 
     await seeder.SeedAsync(config, app.Environment.IsDevelopment());
+}
+
+static async Task SeedOnlyAsync(WebApplication app)
+{
+    using var scope = app.Services.CreateScope();
+    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    var seeder = scope.ServiceProvider.GetRequiredService<DevelopmentAccountSeeder>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
+
+    await seeder.SeedAsync(config, app.Environment.IsDevelopment());
+    logger.LogInformation("Seed-only run completed (no migrations applied).");
 }
 
 public partial class Program { }
