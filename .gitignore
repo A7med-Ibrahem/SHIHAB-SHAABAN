@@ -27,3 +27,7 @@ backend/**/appsettings.Production.json
 backend/src/**/Properties/PublishProfiles/
 *.pubxml.user
 
+
+# temporary production SQL files
+phase*_prod.sql
+phase*_console_prod.sql
