@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using ShihabShaaban.Application.DTOs.Auth;
 using ShihabShaaban.Application.DTOs.Clients;
 using ShihabShaaban.Application.Interfaces;
 
@@ -75,14 +77,38 @@ public class CoachClientsController(IClientManagementService service) : Controll
         return Ok(result.Client);
     }
 
+    [HttpPost("{id:guid}/reset-password")]
+    [EnableRateLimiting("coach-reset-password")]
+    [ProducesResponseType(typeof(ResetClientPasswordResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ResetClientPassword(Guid id, CancellationToken ct)
+    {
+        var result = await service.ResetClientPasswordAsync(id, ct);
+        if (!result.Succeeded || result.TemporaryPassword is null)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Title = "Client not found.",
+                Detail = result.ErrorMessage,
+                Status = StatusCodes.Status404NotFound
+            });
+        }
+
+        return Ok(new ResetClientPasswordResponse(id, result.TemporaryPassword));
+    }
+
     private IActionResult MapError(ClientOperationResult result)
     {
         return result.ErrorCode switch
         {
             "not_found" => NotFound(new ProblemDetails { Title = "Client not found.", Detail = result.ErrorMessage, Status = StatusCodes.Status404NotFound }),
-            "duplicate_email" => Conflict(new ProblemDetails { Title = "Email already exists.", Detail = result.ErrorMessage, Status = StatusCodes.Status409Conflict }),
-            "validation_error" => BadRequest(new ProblemDetails { Title = "Invalid request.", Detail = result.ErrorMessage, Status = StatusCodes.Status400BadRequest }),
-            _ => BadRequest(new ProblemDetails { Title = "Request failed.", Detail = result.ErrorMessage, Status = StatusCodes.Status400BadRequest })
+            "duplicate_email" => Conflict(ValidationProblemFactory.Create(
+                "Email already exists.",
+                result.ErrorMessage,
+                new Dictionary<string, string> { ["email"] = result.ErrorMessage ?? "This email address is already in use." },
+                StatusCodes.Status409Conflict)),
+            "validation_error" => BadRequest(ValidationProblemFactory.Create("Invalid request.", result.ErrorMessage, result.FieldErrors)),
+            _ => BadRequest(ValidationProblemFactory.Create("Request failed.", result.ErrorMessage, result.FieldErrors))
         };
     }
 }

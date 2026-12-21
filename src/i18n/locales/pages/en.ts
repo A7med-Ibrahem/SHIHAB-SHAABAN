@@ -804,6 +804,49 @@ export const enPages = {
     noAccount: 'Accounts are created by the coach. If you need access, contact Shihab directly.',
     securityNote: 'Private access for authorized users only.'
   },
+  changePassword: {
+    meta: {
+      title: 'Change Password | SHIHAB SHAABAN',
+      description: 'Update your SHIHAB SHAABAN account password.'
+    },
+    eyebrow: 'Account security',
+    title: 'Change your password',
+    forcedTitle: 'Choose a new password',
+    description: 'Use at least 8 characters. Other active sessions will be signed out.',
+    forcedDescription: 'Your coach reset your password. Choose a new password to continue.',
+    forcedNotice: 'You must set a new password before opening the rest of your account.',
+    form: {
+      currentPasswordLabel: 'Current password',
+      currentPasswordPlaceholder: 'Enter your current password',
+      newPasswordLabel: 'New password',
+      newPasswordPlaceholder: 'At least 8 characters',
+      confirmPasswordLabel: 'Confirm new password',
+      confirmPasswordPlaceholder: 'Enter the new password again',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      submit: 'Change password',
+      submitting: 'Saving password...',
+      logout: 'Log out'
+    },
+    validation: {
+      required: 'This field is required.',
+      minLength: 'Use at least 8 characters.',
+      maxLength: 'Use no more than 128 characters.',
+      same: 'Choose a password different from your current one.',
+      mismatch: 'The passwords do not match.'
+    },
+    errors: {
+      invalidCurrent: 'Your current password is incorrect.',
+      session: 'Your session ended. Please sign in again.',
+      rateLimited: 'Too many attempts. Please try again later.',
+      network: 'Unable to connect. Please check your connection and try again.',
+      generic: 'Something went wrong. Please try again.'
+    },
+    success: 'Password changed successfully.',
+    successMessage: 'You can now continue to your dashboard.',
+    securityNote: 'Other active sessions are signed out. Keep your password private.',
+    backToDashboard: 'Back to my dashboard'
+  },
   contact: {
     meta: {
       title: 'Contact | SHIHAB SHAABAN',

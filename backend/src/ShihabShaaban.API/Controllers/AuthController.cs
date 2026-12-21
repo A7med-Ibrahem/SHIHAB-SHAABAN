@@ -67,6 +67,33 @@ public class AuthController(IAuthService authService) : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("change-password")]
+    [Authorize]
+    [EnableRateLimiting("auth-change-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken ct)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        if (!Guid.TryParse(userIdValue, out var userId))
+        {
+            return Unauthorized(new ProblemDetails { Title = "Unauthorized.", Status = StatusCodes.Status401Unauthorized });
+        }
+
+        var result = await authService.ChangePasswordAsync(userId, request, ct);
+        if (result.Succeeded) return NoContent();
+
+        var status = result.ErrorCode == "account_disabled"
+            ? StatusCodes.Status401Unauthorized
+            : StatusCodes.Status400BadRequest;
+
+        return Problem(
+            title: "Password could not be changed.",
+            detail: result.ErrorMessage,
+            statusCode: status);
+    }
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(typeof(AuthUserDto), StatusCodes.Status200OK)]

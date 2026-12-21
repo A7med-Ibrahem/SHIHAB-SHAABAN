@@ -1,33 +1,39 @@
-﻿import { useCallback, useEffect, useState, type FormEvent } from 'react'
+﻿import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Calendar, Mail, Phone, Shield, UserCircle } from 'lucide-react'
+import { ArrowLeft, Calendar, Copy, KeyRound, Mail, MessageCircle, Phone, Shield, UserCircle } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, Dialog, EmptyState, Input, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { buildWhatsAppUrl } from '@/config/whatsapp'
 import { ApiError } from '@/lib/api/client'
-import { getClient, updateClient, updateClientStatus } from '@/features/clients/api'
-import type { ClientProfile, UpdateClientPayload } from '@/features/clients/types'
+import { apiFieldErrors } from '@/lib/api/fieldErrors'
+import { getClient, resetClientPassword, updateClient, updateClientStatus } from '@/features/clients/api'
+import {
+  clientFormFromProfile,
+  emptyClientForm,
+  formToClientProfileFields,
+  validateClientForm,
+  type ClientFormErrors,
+  type ClientFormState,
+} from '@/features/clients/profileForm'
+import type { ClientProfile, ResetClientPasswordResponse, UpdateClientPayload } from '@/features/clients/types'
 import { routePaths } from '@/routes/routePaths'
 
-type FormState = {
-  fullName: string
-  email: string
-  phoneNumber: string
-  dateOfBirth: string
-  gender: '' | 'male' | 'female' | 'other'
-  coachNotes: string
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4 rounded-xl border border-brand-border-subtle bg-brand-background-elevated/40 p-4">
+      <h3 className="text-label font-semibold text-brand-text">{title}</h3>
+      {children}
+    </section>
+  )
 }
 
-type FormErrors = Partial<Record<keyof FormState, string>>
-
-function toForm(client: ClientProfile): FormState {
-  return {
-    fullName: client.fullName ?? '',
-    email: client.email ?? '',
-    phoneNumber: client.phoneNumber ?? '',
-    dateOfBirth: client.dateOfBirth ?? '',
-    gender: (client.gender as FormState['gender']) || '',
-    coachNotes: client.coachNotes ?? '',
-  }
+function ValueRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-brand-text-muted">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap break-words text-brand-text">{value}</dd>
+    </div>
+  )
 }
 
 function formatDate(value: string, locale: string): string {
@@ -38,7 +44,6 @@ function formatDate(value: string, locale: string): string {
 
 function formatDateOnly(value: string | null | undefined, locale: string): string {
   if (!value) return ''
-  // date-only may come as YYYY-MM-DD
   const d = new Date(`${value}T00:00:00`)
   if (Number.isNaN(d.getTime())) return value
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(d)
@@ -54,12 +59,17 @@ export function CoachClientProfilePage() {
   const [error, setError] = useState<'not_found' | 'forbidden' | 'generic' | null>(null)
 
   const [editOpen, setEditOpen] = useState(false)
-  const [form, setForm] = useState<FormState>({ fullName: '', email: '', phoneNumber: '', dateOfBirth: '', gender: '', coachNotes: '' })
-  const [formErrors, setFormErrors] = useState<FormErrors>({})
+  const [form, setForm] = useState<ClientFormState>(emptyClientForm)
+  const [formErrors, setFormErrors] = useState<ClientFormErrors>({})
   const [saving, setSaving] = useState(false)
 
   const [statusOpen, setStatusOpen] = useState(false)
   const [statusSaving, setStatusSaving] = useState(false)
+
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetting, setResetting] = useState(false)
+  const [resetResult, setResetResult] = useState<ResetClientPasswordResponse | null>(null)
+  const [copied, setCopied] = useState(false)
 
   const load = useCallback(async (signal?: AbortSignal) => {
     if (!clientId) {
@@ -93,50 +103,57 @@ export function CoachClientProfilePage() {
 
   function openEdit() {
     if (!client) return
-    setForm(toForm(client))
+    setForm(clientFormFromProfile(client))
     setFormErrors({})
     setEditOpen(true)
   }
 
-  function validate(): boolean {
-    const next: FormErrors = {}
-    const name = form.fullName.trim()
-    const email = form.email.trim()
-    if (!name) next.fullName = t('coach:clients.validation.required')
-    else if (name.length < 2) next.fullName = t('coach:clients.validation.nameMin')
-    if (!email) next.email = t('coach:clients.validation.required')
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = t('coach:clients.validation.email')
-    if (form.phoneNumber.trim().length > 30) next.phoneNumber = t('coach:clients.validation.phoneMax')
-    setFormErrors(next)
-    return Object.keys(next).length === 0
+  function update<K extends keyof ClientFormState>(key: K, value: ClientFormState[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }))
+    setFormErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
   async function onSave(e: FormEvent) {
     e.preventDefault()
     if (!client || saving) return
-    if (!validate()) return
+    const nextErrors = validateClientForm(form, (key) => t(key), { requireEmail: true })
+    setFormErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
     setSaving(true)
     try {
       const payload: UpdateClientPayload = {
-        fullName: form.fullName.trim(),
+        ...formToClientProfileFields(form),
         email: form.email.trim(),
-        phoneNumber: form.phoneNumber.trim() || null,
-        dateOfBirth: form.dateOfBirth || null,
-        gender: form.gender || null,
         coachNotes: form.coachNotes.trim() || null,
       }
       const updated = await updateClient(client.id, payload)
       setClient(updated)
       setEditOpen(false)
-      toast.notify({ variant: 'success', title: t('coach:clients.updateSuccessTitle'), message: t('coach:clients.updateSuccessMessage') })
+      toast.notify({
+        variant: 'success',
+        title: t('coach:clients.updateSuccessTitle'),
+        message: t('coach:clients.updateSuccessMessage'),
+      })
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
+        const serverErrors = apiFieldErrors<keyof ClientFormErrors>(err.payload)
+        if (Object.keys(serverErrors).length > 0) {
+          setFormErrors((prev) => ({ ...prev, ...serverErrors }))
+          return
+        }
+      }
       if (err instanceof ApiError && err.status === 409) {
         setFormErrors((prev) => ({ ...prev, email: t('coach:clients.validation.duplicateEmail') }))
       } else if (err instanceof ApiError && err.status === 404) {
         setError('not_found')
         setEditOpen(false)
       } else {
-        toast.notify({ variant: 'error', title: t('coach:clients.updateErrorTitle'), message: t('coach:clients.updateErrorMessage') })
+        toast.notify({
+          variant: 'error',
+          title: t('coach:clients.updateErrorTitle'),
+          message: t('coach:clients.updateErrorMessage'),
+        })
       }
     } finally {
       setSaving(false)
@@ -150,7 +167,8 @@ export function CoachClientProfilePage() {
       const updated = await updateClientStatus(client.id, !client.isActive)
       setClient(updated)
       setStatusOpen(false)
-      toast.notify({ variant: 'success',
+      toast.notify({
+        variant: 'success',
         title: t('coach:clients.statusSuccessTitle'),
         message: updated.isActive ? t('coach:clients.activatedMessage') : t('coach:clients.deactivatedMessage'),
       })
@@ -159,10 +177,63 @@ export function CoachClientProfilePage() {
         setError('not_found')
         setStatusOpen(false)
       } else {
-        toast.notify({ variant: 'error', title: t('coach:clients.statusErrorTitle'), message: t('coach:clients.statusErrorMessage') })
+        toast.notify({
+          variant: 'error',
+          title: t('coach:clients.statusErrorTitle'),
+          message: t('coach:clients.statusErrorMessage'),
+        })
       }
     } finally {
       setStatusSaving(false)
+    }
+  }
+
+  function openReset() {
+    setResetResult(null)
+    setCopied(false)
+    setResetOpen(true)
+  }
+
+  async function onResetPassword() {
+    if (!client || resetting) return
+    setResetting(true)
+    try {
+      const result = await resetClientPassword(client.id)
+      setResetResult(result)
+      setCopied(false)
+      await load()
+      toast.notify({
+        variant: 'success',
+        title: t('coach:clients.reset.successTitle'),
+        message: t('coach:clients.reset.successMessage'),
+      })
+    } catch {
+      toast.notify({
+        variant: 'error',
+        title: t('coach:clients.reset.errorTitle'),
+        message: t('coach:clients.reset.errorMessage'),
+      })
+    } finally {
+      setResetting(false)
+    }
+  }
+
+  async function copyPassword() {
+    if (!resetResult) return
+    try {
+      await navigator.clipboard.writeText(resetResult.temporaryPassword)
+      setCopied(true)
+      toast.notify({
+        variant: 'success',
+        title: t('coach:clients.reset.copied'),
+        message: t('coach:clients.reset.resultDescription'),
+      })
+    } catch {
+      toast.notify({
+        variant: 'error',
+        title: t('coach:clients.reset.copyError'),
+        message: t('coach:clients.reset.notice'),
+      })
     }
   }
 
@@ -171,6 +242,30 @@ export function CoachClientProfilePage() {
     { value: 'male', label: t('coach:clients.form.genderMale') },
     { value: 'female', label: t('coach:clients.form.genderFemale') },
     { value: 'other', label: t('coach:clients.form.genderOther') },
+  ]
+
+  const goalOptions = [
+    { value: '', label: t('common:selectOption') },
+    ...(['FatLoss', 'MuscleGain', 'Maintenance', 'Strength', 'GeneralFitness', 'Other'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.goals.${value}`),
+    })),
+  ]
+
+  const experienceOptions = [
+    { value: '', label: t('common:selectOption') },
+    ...(['Beginner', 'Intermediate', 'Advanced'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.experience.${value}`),
+    })),
+  ]
+
+  const locationOptions = [
+    { value: '', label: t('common:selectOption') },
+    ...(['Gym', 'Home', 'Both'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.locations.${value}`),
+    })),
   ]
 
   if (loading) {
@@ -206,6 +301,11 @@ export function CoachClientProfilePage() {
     )
   }
 
+  const notProvided = t('coach:clients.notProvided')
+  const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
+  const enumLabel = (group: 'gender' | 'goals' | 'experience' | 'locations', value: string | null | undefined) =>
+    value ? t(`coach:clients.form.${group}.${value}`, { defaultValue: value }) : notProvided
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">
@@ -225,6 +325,9 @@ export function CoachClientProfilePage() {
             <p className="mt-2 text-brand-text-secondary break-all">{client.email}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" onClick={openReset} leadingIcon={<KeyRound className="h-4 w-4" />}>
+              {t('coach:clients.reset.button')}
+            </Button>
             <Button variant="secondary" onClick={() => setStatusOpen(true)}>
               {client.isActive ? t('coach:clients.deactivate') : t('coach:clients.activate')}
             </Button>
@@ -251,14 +354,14 @@ export function CoachClientProfilePage() {
                 <Phone className="mt-0.5 h-4 w-4 text-brand-text-muted" aria-hidden="true" />
                 <div>
                   <dt className="text-brand-text-muted">{t('coach:clients.form.phoneLabel')}</dt>
-                  <dd className="text-brand-text">{client.phoneNumber || t('coach:clients.notProvided')}</dd>
+                  <dd className="text-brand-text">{client.phoneNumber || notProvided}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Calendar className="mt-0.5 h-4 w-4 text-brand-text-muted" aria-hidden="true" />
                 <div>
                   <dt className="text-brand-text-muted">{t('coach:clients.profile.createdAt')}</dt>
-                  <dd className="text-brand-text">{formatDate(client.createdAtUtc, i18n.language)}</dd>
+                  <dd className="text-brand-text">{formatDate(client.createdAtUtc, locale)}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -279,32 +382,59 @@ export function CoachClientProfilePage() {
           </CardHeader>
           <CardContent>
             <dl className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-sm text-brand-text-muted">{t('coach:clients.form.fullNameLabel')}</dt>
-                <dd className="mt-1 text-brand-text">{client.fullName}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-brand-text-muted">{t('coach:clients.form.dateOfBirthLabel')}</dt>
-                <dd className="mt-1 text-brand-text">{formatDateOnly(client.dateOfBirth, i18n.language) || t('coach:clients.notProvided')}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-brand-text-muted">{t('coach:clients.form.genderLabel')}</dt>
-                <dd className="mt-1 text-brand-text">
-                  {client.gender ? t(`coach:clients.form.gender.${client.gender}`, { defaultValue: client.gender }) : t('coach:clients.notProvided')}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-brand-text-muted">{t('coach:clients.profile.updatedAt')}</dt>
-                <dd className="mt-1 text-brand-text">{formatDate(client.updatedAtUtc, i18n.language)}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-sm text-brand-text-muted">{t('coach:clients.form.coachNotesLabel')}</dt>
-                <dd className="mt-1 whitespace-pre-wrap text-brand-text">{client.coachNotes || t('coach:clients.notProvided')}</dd>
-              </div>
+              <ValueRow label={t('coach:clients.form.fullNameLabel')} value={client.fullName} />
+              <ValueRow label={t('coach:clients.form.dateOfBirthLabel')} value={formatDateOnly(client.dateOfBirth, locale) || notProvided} />
+              <ValueRow label={t('coach:clients.form.genderLabel')} value={enumLabel('gender', client.gender)} />
+              <ValueRow label={t('coach:clients.form.heightCmLabel')} value={client.heightCm === null || client.heightCm === undefined ? notProvided : `${client.heightCm} cm`} />
+              <ValueRow label={t('coach:clients.profile.updatedAt')} value={formatDate(client.updatedAtUtc, locale)} />
             </dl>
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-h4 text-brand-text">{t('coach:clients.profile.goalsTitle')}</h2>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <ValueRow label={t('coach:clients.form.primaryGoalLabel')} value={enumLabel('goals', client.primaryGoal)} />
+            <ValueRow label={t('coach:clients.form.experienceLevelLabel')} value={enumLabel('experience', client.experienceLevel)} />
+            <ValueRow label={t('coach:clients.form.trainingLocationLabel')} value={enumLabel('locations', client.trainingLocation)} />
+            <ValueRow label={t('coach:clients.form.trainingDaysPerWeekLabel')} value={client.trainingDaysPerWeek ?? notProvided} />
+            <div className="sm:col-span-2">
+              <ValueRow label={t('coach:clients.form.goalDetailsLabel')} value={client.goalDetails || notProvided} />
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-h4 text-brand-text">{t('coach:clients.profile.healthTitle')}</h2>
+          <p className="mt-1 text-sm text-brand-text-secondary">{t('coach:clients.profile.privateNote')}</p>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <ValueRow label={t('coach:clients.form.healthNotesLabel')} value={client.healthNotes || notProvided} />
+            </div>
+            <ValueRow label={t('coach:clients.form.whatsappNumberLabel')} value={client.whatsappNumber || notProvided} />
+            <ValueRow label={t('coach:clients.form.emergencyContactNameLabel')} value={client.emergencyContactName || notProvided} />
+            <ValueRow label={t('coach:clients.form.emergencyContactPhoneLabel')} value={client.emergencyContactPhone || notProvided} />
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <h2 className="text-h4 text-brand-text">{t('coach:clients.profile.coachNotesTitle')}</h2>
+          <p className="mt-1 text-sm text-brand-text-secondary">{t('coach:clients.profile.privateNote')}</p>
+        </CardHeader>
+        <CardContent>
+          <p className="whitespace-pre-wrap text-brand-text">{client.coachNotes || notProvided}</p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -337,15 +467,102 @@ export function CoachClientProfilePage() {
         )}
       >
         <form id="edit-client-form" onSubmit={onSave} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label={t('coach:clients.form.fullNameLabel')} value={form.fullName} onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))} error={formErrors.fullName} required maxLength={200} disabled={saving} />
-            <Input label={t('coach:clients.form.emailLabel')} type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} error={formErrors.email} required maxLength={256} disabled={saving} />
-            <Input label={t('coach:clients.form.phoneLabel')} value={form.phoneNumber} onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))} error={formErrors.phoneNumber} maxLength={30} disabled={saving} />
-            <Input label={t('coach:clients.form.dateOfBirthLabel')} type="date" value={form.dateOfBirth} onChange={(e) => setForm((p) => ({ ...p, dateOfBirth: e.target.value }))} disabled={saving} />
-            <Select label={t('coach:clients.form.genderLabel')} value={form.gender} onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value as FormState['gender'] }))} options={genderOptions} disabled={saving} />
-          </div>
-          <Textarea label={t('coach:clients.form.coachNotesLabel')} value={form.coachNotes} onChange={(e) => setForm((p) => ({ ...p, coachNotes: e.target.value }))} placeholder={t('coach:clients.form.coachNotesPlaceholder')} maxLength={4000} rows={4} disabled={saving} />
+          <FormSection title={t('coach:clients.form.sectionAccount')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label={t('coach:clients.form.fullNameLabel')} value={form.fullName} onChange={(e) => update('fullName', e.target.value)} error={formErrors.fullName} required maxLength={200} disabled={saving} />
+              <Input label={t('coach:clients.form.emailLabel')} type="email" value={form.email} onChange={(e) => update('email', e.target.value)} error={formErrors.email} required maxLength={256} disabled={saving} />
+            </div>
+          </FormSection>
+
+          <FormSection title={t('coach:clients.form.sectionPersonal')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label={t('coach:clients.form.phoneLabel')} value={form.phoneNumber} onChange={(e) => update('phoneNumber', e.target.value)} error={formErrors.phoneNumber} maxLength={30} disabled={saving} />
+              <Input label={t('coach:clients.form.dateOfBirthLabel')} type="date" value={form.dateOfBirth} onChange={(e) => update('dateOfBirth', e.target.value)} error={formErrors.dateOfBirth} disabled={saving} />
+              <Select label={t('coach:clients.form.genderLabel')} value={form.gender} onChange={(e) => update('gender', e.target.value as ClientFormState['gender'])} options={genderOptions} error={formErrors.gender} disabled={saving} />
+              <Input label={t('coach:clients.form.heightCmLabel')} type="number" inputMode="decimal" min={100} max={250} step="0.01" value={form.heightCm} onChange={(e) => update('heightCm', e.target.value)} error={formErrors.heightCm} helperText={t('coach:clients.form.heightCmHelp')} disabled={saving} />
+            </div>
+          </FormSection>
+
+          <FormSection title={t('coach:clients.form.sectionGoals')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select label={t('coach:clients.form.primaryGoalLabel')} value={form.primaryGoal} onChange={(e) => update('primaryGoal', e.target.value as ClientFormState['primaryGoal'])} options={goalOptions} error={formErrors.primaryGoal} disabled={saving} />
+              <Select label={t('coach:clients.form.experienceLevelLabel')} value={form.experienceLevel} onChange={(e) => update('experienceLevel', e.target.value as ClientFormState['experienceLevel'])} options={experienceOptions} error={formErrors.experienceLevel} disabled={saving} />
+              <Select label={t('coach:clients.form.trainingLocationLabel')} value={form.trainingLocation} onChange={(e) => update('trainingLocation', e.target.value as ClientFormState['trainingLocation'])} options={locationOptions} error={formErrors.trainingLocation} disabled={saving} />
+              <Input label={t('coach:clients.form.trainingDaysPerWeekLabel')} type="number" inputMode="numeric" min={1} max={7} step={1} value={form.trainingDaysPerWeek} onChange={(e) => update('trainingDaysPerWeek', e.target.value)} error={formErrors.trainingDaysPerWeek} helperText={t('coach:clients.form.trainingDaysHelp')} disabled={saving} />
+              <div className="sm:col-span-2">
+                <Textarea label={t('coach:clients.form.goalDetailsLabel')} value={form.goalDetails} onChange={(e) => update('goalDetails', e.target.value)} placeholder={t('coach:clients.form.goalDetailsPlaceholder')} error={formErrors.goalDetails} maxLength={1000} rows={3} disabled={saving} />
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection title={t('coach:clients.form.sectionHealth')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Textarea label={t('coach:clients.form.healthNotesLabel')} value={form.healthNotes} onChange={(e) => update('healthNotes', e.target.value)} placeholder={t('coach:clients.form.healthNotesPlaceholder')} error={formErrors.healthNotes} maxLength={2000} rows={3} disabled={saving} />
+              </div>
+              <Input label={t('coach:clients.form.whatsappNumberLabel')} value={form.whatsappNumber} onChange={(e) => update('whatsappNumber', e.target.value)} error={formErrors.whatsappNumber} maxLength={30} disabled={saving} />
+              <Input label={t('coach:clients.form.emergencyContactNameLabel')} value={form.emergencyContactName} onChange={(e) => update('emergencyContactName', e.target.value)} error={formErrors.emergencyContactName} maxLength={200} disabled={saving} />
+              <Input label={t('coach:clients.form.emergencyContactPhoneLabel')} value={form.emergencyContactPhone} onChange={(e) => update('emergencyContactPhone', e.target.value)} error={formErrors.emergencyContactPhone} maxLength={30} disabled={saving} />
+            </div>
+          </FormSection>
+
+          <FormSection title={t('coach:clients.form.sectionCoachNotes')}>
+            <Textarea label={t('coach:clients.form.coachNotesLabel')} value={form.coachNotes} onChange={(e) => update('coachNotes', e.target.value)} placeholder={t('coach:clients.form.coachNotesPlaceholder')} error={formErrors.coachNotes} maxLength={4000} rows={4} disabled={saving} />
+          </FormSection>
+
+          <p className="text-xs text-brand-text-muted">{t('coach:clients.form.requiredNote')}</p>
         </form>
+      </Dialog>
+
+      <Dialog
+        open={resetOpen}
+        onClose={() => { if (!resetting) setResetOpen(false) }}
+        title={resetResult ? t('coach:clients.reset.resultTitle') : t('coach:clients.reset.confirmTitle')}
+        description={resetResult ? t('coach:clients.reset.resultDescription') : t('coach:clients.reset.confirmDescription')}
+        size="md"
+        footer={resetResult ? (
+          <>
+            <Button variant="secondary" type="button" onClick={() => setResetOpen(false)}>{t('coach:clients.reset.close')}</Button>
+            <Button type="button" onClick={() => void copyPassword()} leadingIcon={<Copy className="h-4 w-4" />}>
+              {copied ? t('coach:clients.reset.copied') : t('coach:clients.reset.copy')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" type="button" onClick={() => setResetOpen(false)} disabled={resetting}>{t('common:cancel')}</Button>
+            <Button type="button" variant="danger" onClick={() => void onResetPassword()} loading={resetting} disabled={resetting}>
+              {resetting ? t('coach:clients.reset.working') : t('coach:clients.reset.confirm')}
+            </Button>
+          </>
+        )}
+      >
+        {resetResult ? (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-warning-border bg-warning-background px-4 py-3 text-body-small text-warning-text" role="status">
+              {t('coach:clients.reset.notice')}
+            </div>
+            <div className="rounded-lg border border-brand-border bg-brand-background-elevated p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-text-muted">
+                {t('coach:clients.reset.passwordLabel')}
+              </p>
+              <p className="mt-1 break-all font-mono text-body text-brand-text" data-testid="reset-temporary-password">
+                {resetResult.temporaryPassword}
+              </p>
+            </div>
+            <p className="text-body-small text-brand-text-secondary">{t('coach:clients.reset.resultDescription')}</p>
+            <a
+              href={buildWhatsAppUrl(t('coach:clients.reset.whatsappMessage', { name: client.fullName }))}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-label font-medium text-brand-text transition-colors hover:bg-brand-surface-muted focus-visible:shadow-focus focus-visible:outline-none"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {t('coach:clients.reset.whatsapp')}
+            </a>
+          </div>
+        ) : (
+          <p className="text-sm text-brand-text-secondary">{t('coach:clients.reset.warning')}</p>
+        )}
       </Dialog>
 
       <Dialog

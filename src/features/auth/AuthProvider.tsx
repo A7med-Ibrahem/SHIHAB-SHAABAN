@@ -18,6 +18,7 @@ function normalizeUser(user: AuthUser): AuthUser {
     email: user.email,
     role: user.role.toLowerCase() as AuthUser['role'],
     isActive: user.isActive,
+    mustChangePassword: Boolean(user.mustChangePassword),
   }
 }
 

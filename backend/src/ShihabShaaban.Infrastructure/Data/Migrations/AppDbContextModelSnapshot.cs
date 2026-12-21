@@ -38,11 +38,45 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
+                    b.Property<string>("EmergencyContactName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("EmergencyContactPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ExperienceLevel")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("Gender")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("GoalDetails")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("HealthNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("PrimaryGoal")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("TrainingDaysPerWeek")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrainingLocation")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -52,12 +86,27 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("WhatsAppNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("ClientProfiles", (string)null);
+                    b.ToTable("ClientProfiles", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientProfiles_ExperienceLevel", "ExperienceLevel IS NULL OR ExperienceLevel IN ('Beginner', 'Intermediate', 'Advanced')");
+
+                            t.HasCheckConstraint("CK_ClientProfiles_HeightCm", "HeightCm IS NULL OR (HeightCm >= 100 AND HeightCm <= 250)");
+
+                            t.HasCheckConstraint("CK_ClientProfiles_PrimaryGoal", "PrimaryGoal IS NULL OR PrimaryGoal IN ('FatLoss', 'MuscleGain', 'Maintenance', 'Strength', 'GeneralFitness', 'Other')");
+
+                            t.HasCheckConstraint("CK_ClientProfiles_TrainingDaysPerWeek", "TrainingDaysPerWeek IS NULL OR (TrainingDaysPerWeek >= 1 AND TrainingDaysPerWeek <= 7)");
+
+                            t.HasCheckConstraint("CK_ClientProfiles_TrainingLocation", "TrainingLocation IS NULL OR TrainingLocation IN ('Gym', 'Home', 'Both')");
+                        });
                 });
 
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.ContactMessage", b =>
@@ -177,6 +226,11 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
 
                     b.Property<DateTime?>("LastLoginAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("MustChangePassword")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("NormalizedEmail")
                         .IsRequired()

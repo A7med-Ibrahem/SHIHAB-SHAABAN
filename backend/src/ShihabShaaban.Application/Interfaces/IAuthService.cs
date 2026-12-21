@@ -8,6 +8,10 @@ public interface IAuthService
     Task<AuthResult> RefreshAsync(string refreshToken, string? ipAddress, CancellationToken ct);
     Task LogoutAsync(string refreshToken, CancellationToken ct);
     Task<AuthUserDto?> GetCurrentUserAsync(Guid userId, CancellationToken ct);
+    Task<PasswordOperationResult> ChangePasswordAsync(
+        Guid userId,
+        ChangePasswordRequest request,
+        CancellationToken ct);
 }
 
 public record AuthResult(bool Success, AuthResponse? Response = null, string? ErrorCode = null, string? ErrorMessage = null);

@@ -1,6 +1,6 @@
 # Current Project Status
 
-Snapshot date: 2026-12-16 (documentation audit). Based on code inspection + existing reports + Task 17/17.1 checkpoint + Client Management implementation verification.
+Snapshot date: 2026-12-20 (Phase 1 Client Foundation addendum). Earlier audit date: 2026-12-16. Based on code inspection + existing reports + Task 17/17.1 checkpoint + Client Management implementation verification + Phase 1 command evidence below.
 
 ## Executive status
 The project has a real, working frontend public website plus a real backend-backed coach contact inbox/auth flow and a real Coach-managed Client Management flow (list/search/filter/create/view/edit/activate-deactivate). Most other coach and all client business modules remain planned placeholders. The platform is **not** a fake-data demo: empty states are intentional.
@@ -45,14 +45,14 @@ The project has a real, working frontend public website plus a real backend-back
 
 ## Partially completed / placeholder
 - Coach modules other than Overview, Contact Inbox, and Client Management: placeholder routes/pages.
-- Client portal: all routes/placeholders only, no client page implementations (except shell/navigation).
+- Client portal: most modules remain placeholders; the dashboard, editable profile, and change-password screens are now implemented (see Phase 1 addendum below).
 - Transformations/testimonials: real UI components/pages exist, but real approved data records are intentionally empty.
 - Pricing: structured page exists, all prices are `null` by design.
 - Hero video CTA is present but nonfunctional (`HERO_VIDEO_URL` empty).
 - `recharts` and `dnd-kit` are installed but no substantive feature implementation was evidenced.
 
 ## Pending / not implemented
-- Client self-service profile portal page (real API + UI; coach-side profile exists).
+- Self-service forgotten-password recovery email/flow (not in Phase 1 scope; coach reset remains the supported path).
 - Workout management (domain/API/UI).
 - Nutrition management.
 - Progress tracking/check-ins/measurements/water backend.
@@ -101,3 +101,18 @@ The project has a real, working frontend public website plus a real backend-back
 
 ## 2026-12-19 update
 - Startup hardened: server-only appsettings.Production.json (optional) + stable web.config + clear JWT/startup validation + startup config presence log. Login 500 diagnostics: Diagnostics:ExposeErrorDetails flag (default false) + /api/v1/health/db + version/build in /api/v1/health. PasswordHasher invalid hash returns false (no 500). create-coach CLI added. Vercel-ready: vercel.json rewrite+SPA fallback, env.ts supports empty VITE_API_BASE_URL for same-origin. Leaked prod DB password removed from repo appsettings files (rotate on host). See docs/DEPLOYMENT.md and TASK_HISTORY entry 2026-12-19.
+
+## Phase 1 Client Foundation — 2026-12-20 addendum
+- **Status:** implemented and locally verified. All changes are uncommitted; no push, no deployment, and no production DB/config access.
+- **Backend:** one additive migration `20261220115711_Phase1ClientProfileAndPasswordPolicy`; generated idempotent SQL at `backend/migrations-sql/phase1.sql`; nullable `ClientProfile` fields with string-backed enums and SQL check constraints; `User.MustChangePassword` with default `false`; `GET/PUT /api/v1/client/profile`; `POST /api/v1/auth/change-password`; `POST /api/v1/coach/clients/{id}/reset-password`; `AuthUserDto.MustChangePassword`; login-like rate limits for change-password and coach reset. `CoachNotes` remains coach-only and is absent from every client-facing DTO/endpoint. Clients cannot edit Email/Role/IsActive/CoachNotes/CreatedAt. Dashboard completion still uses the existing five fields only (full name, email, phone number, date of birth, gender). No weight/body-measurement fields were added.
+- **Frontend:** editable `/client/profile` with grouped EN/AR RTL forms; standalone `/change-password`; `MustChangePasswordGuard` wraps all routes except `/change-password`; coach create/edit forms now cover the same profile groups with validation and duplicate-email 409 handling; coach profile reset dialog shows the temporary password once with copy + WhatsApp link that does not contain the password; contact inbox action prefills the coach client form without creating an account. Public pages and brand design were not redesigned.
+- **Locked rules preserved:** single coach, no public registration, no payment gateway, no fake data/images, English default LTR + Arabic RTL, `localStorage` key `shihab-language`, no package upgrades, no production config/db secrets changed.
+- **Verification evidence (2026-12-20):**
+  - `npm run typecheck` PASS; `npm run lint` PASS; `npm run build` PASS (only the pre-existing chunk-size warning).
+  - `dotnet build backend/ShihabShaaban.slnx -c Release --no-restore` PASS (8 warnings total, all existing NuGet advisories; 0 errors).
+  - `dotnet test backend/ShihabShaaban.slnx -c Release --no-restore` PASS: `Failed: 0, Passed: 36, Skipped: 0, Total: 36`.
+  - LocalDB checks: fresh DB result `1 10 10 5 1`; prior-migration DB with existing rows result `1 1 1 1 1 5`; idempotent script rerun clean.
+  - Migration script reviewed as guarded/idempotent and ADD-only; no secrets in the generated SQL.
+- **Caveat:** `e2e/phase1.spec.ts` was written but not executed here. `http://localhost:5180/api/v1/health` was unavailable and `E2E_API_BASE_URL`, `E2E_COACH_EMAIL`, and `E2E_COACH_PASSWORD` were missing. The spec refuses non-local API URLs, so it must never be pointed at production.
+- **Operator doc:** `docs/PRODUCTION_MIGRATIONS.md` contains numbered click-by-step SSMS/MonsterASP instructions in simple Egyptian Arabic, including backup → SQL → SELECT checks → backend publish → health/login checks → rollback.
+- **Report:** `docs/reports/PHASE1_CLIENT_FOUNDATION_REPORT.md`.

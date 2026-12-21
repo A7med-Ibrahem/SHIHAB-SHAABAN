@@ -785,6 +785,49 @@ export const arPages: DeepStringify<PagesTranslation> = {
     noAccount: 'يتم إنشاء الحسابات بواسطة المدرب. إذا كنت بحاجة إلى وصول، تواصل مع شهاب مباشرة.',
     securityNote: 'وصول خاص للمستخدمين المصرح لهم فقط.'
   },
+  changePassword: {
+    meta: {
+      title: 'تغيير كلمة المرور | SHIHAB SHAABAN',
+      description: 'حدّث كلمة المرور الخاصة بحسابك في SHIHAB SHAABAN.'
+    },
+    eyebrow: 'أمان الحساب',
+    title: 'غيّر كلمة المرور',
+    forcedTitle: 'اختر كلمة مرور جديدة',
+    description: 'استخدم 8 أحرف على الأقل. سيتم تسجيل خروج الجلسات النشطة الأخرى.',
+    forcedDescription: 'قام المدرب بإعادة ضبط كلمة المرور الخاصة بك. اختر كلمة مرور جديدة للمتابعة.',
+    forcedNotice: 'لازم تختار كلمة مرور جديدة قبل ما تفتح باقي حسابك.',
+    form: {
+      currentPasswordLabel: 'كلمة المرور الحالية',
+      currentPasswordPlaceholder: 'أدخل كلمة المرور الحالية',
+      newPasswordLabel: 'كلمة المرور الجديدة',
+      newPasswordPlaceholder: '8 أحرف على الأقل',
+      confirmPasswordLabel: 'تأكيد كلمة المرور الجديدة',
+      confirmPasswordPlaceholder: 'أدخل كلمة المرور الجديدة مرة أخرى',
+      showPassword: 'إظهار كلمة المرور',
+      hidePassword: 'إخفاء كلمة المرور',
+      submit: 'تغيير كلمة المرور',
+      submitting: 'جارٍ حفظ كلمة المرور...',
+      logout: 'تسجيل الخروج'
+    },
+    validation: {
+      required: 'هذا الحقل مطلوب.',
+      minLength: 'استخدم 8 أحرف على الأقل.',
+      maxLength: 'استخدم 128 حرفًا كحد أقصى.',
+      same: 'اختر كلمة مرور مختلفة عن الحالية.',
+      mismatch: 'كلمتا المرور غير متطابقتين.'
+    },
+    errors: {
+      invalidCurrent: 'كلمة المرور الحالية غير صحيحة.',
+      session: 'انتهت جلستك. سجّل الدخول مرة أخرى.',
+      rateLimited: 'محاولات كثيرة جدًا. حاول مرة أخرى لاحقًا.',
+      network: 'تعذر الاتصال. تحقق من الاتصال وحاول مرة أخرى.',
+      generic: 'حدث خطأ ما. حاول مرة أخرى.'
+    },
+    success: 'تم تغيير كلمة المرور بنجاح.',
+    successMessage: 'تقدر دلوقتي تكمل إلى لوحة التحكم.',
+    securityNote: 'سيتم تسجيل خروج الجلسات النشطة الأخرى. حافظ على سرية كلمة المرور.',
+    backToDashboard: 'العودة إلى لوحة تحكمي'
+  },
   contact: {
     meta: {
       title: 'تواصل معنا | SHIHAB SHAABAN',

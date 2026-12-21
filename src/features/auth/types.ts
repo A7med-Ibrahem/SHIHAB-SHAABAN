@@ -6,6 +6,7 @@ export interface AuthUser {
   readonly email: string
   readonly role: UserRole
   readonly isActive: boolean
+  readonly mustChangePassword: boolean
 }
 
 export type AuthState =

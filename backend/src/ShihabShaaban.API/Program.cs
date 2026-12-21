@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ShihabShaaban.Application.Interfaces;
+using ShihabShaaban.Application.Serialization;
 using ShihabShaaban.Domain.Enums;
 using ShihabShaaban.Infrastructure.Auth;
 using ShihabShaaban.Infrastructure.Bootstrap;
@@ -28,7 +29,11 @@ if (builder.Environment.IsProduction())
 }
 builder.Configuration.AddEnvironmentVariables();
 
-builder.Services.AddControllers();
+// Controllers use MVC JsonOptions; minimal APIs use HttpJsonOptions. Both need the same
+// converters: string enums (exact names) and empty-string-to-null for optional value types.
+builder.Services.AddControllers()
+    .AddJsonOptions(options => ApiJsonOptions.Configure(options.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(options => ApiJsonOptions.Configure(options.SerializerOptions));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -192,6 +197,26 @@ builder.Services.AddRateLimiter(options =>
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            }));
+    options.AddPolicy("auth-change-password", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            }));
+    options.AddPolicy("coach-reset-password", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst

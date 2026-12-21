@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Archive, CheckCheck, Eye, Mail, MessageSquare, RefreshCw, Search, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Archive, CheckCheck, Eye, Mail, MessageSquare, RefreshCw, Search, UserPlus, X } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, EmptyState, Spinner } from '@/components/ui'
 import { apiRequest } from '@/lib/api/client'
+import { routePaths } from '@/routes/routePaths'
 import { cx } from '@/components/ui/shared/cx'
 
 type MessageStatus = 'New' | 'Read' | 'Replied' | 'Archived'
@@ -42,6 +44,7 @@ function statusVariant(status: MessageStatus): 'brand' | 'neutral' | 'success' |
 
 export function CoachContactInboxPage() {
   const { t, i18n } = useTranslation(['coach', 'common'])
+  const navigate = useNavigate()
   const [items, setItems] = useState<ContactMessage[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -149,6 +152,15 @@ export function CoachContactInboxPage() {
     } finally {
       setUpdating(false)
     }
+  }
+
+  function createClientFromMessage(message: ContactMessage) {
+    const params = new URLSearchParams()
+    if (message.fullName) params.set('fullName', message.fullName)
+    if (message.email) params.set('email', message.email)
+    if (message.phoneNumber) params.set('phoneNumber', message.phoneNumber)
+    const query = params.toString()
+    navigate(query ? `${routePaths.coach.clients}?${query}` : routePaths.coach.clients)
   }
 
   const summaryCards = [
@@ -393,16 +405,22 @@ export function CoachContactInboxPage() {
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-2 border-t border-brand-border-subtle pt-4">
-                  <Button size="sm" variant="secondary" disabled={updating || selected.status === 'Read'} onClick={() => void updateStatus('Read')} leadingIcon={<Eye className="size-4" />}>
-                    {t('coach:inbox.markRead')}
-                  </Button>
-                  <Button size="sm" variant="secondary" disabled={updating || selected.status === 'Replied'} onClick={() => void updateStatus('Replied')} leadingIcon={<CheckCheck className="size-4" />}>
-                    {t('coach:inbox.markReplied')}
-                  </Button>
-                  <Button size="sm" variant="ghost" disabled={updating || selected.status === 'Archived'} onClick={() => void updateStatus('Archived')} leadingIcon={<Archive className="size-4" />}>
-                    {t('coach:inbox.archive')}
-                  </Button>
+                <div className="space-y-2 border-t border-brand-border-subtle pt-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" onClick={() => createClientFromMessage(selected)} leadingIcon={<UserPlus className="size-4" />}>
+                      {t('coach:inbox.createClient')}
+                    </Button>
+                    <Button size="sm" variant="secondary" disabled={updating || selected.status === 'Read'} onClick={() => void updateStatus('Read')} leadingIcon={<Eye className="size-4" />}>
+                      {t('coach:inbox.markRead')}
+                    </Button>
+                    <Button size="sm" variant="secondary" disabled={updating || selected.status === 'Replied'} onClick={() => void updateStatus('Replied')} leadingIcon={<CheckCheck className="size-4" />}>
+                      {t('coach:inbox.markReplied')}
+                    </Button>
+                    <Button size="sm" variant="ghost" disabled={updating || selected.status === 'Archived'} onClick={() => void updateStatus('Archived')} leadingIcon={<Archive className="size-4" />}>
+                      {t('coach:inbox.archive')}
+                    </Button>
+                  </div>
+                  <p className="text-caption text-brand-text-muted">{t('coach:inbox.createClientHint')}</p>
                 </div>
                 {updating && <p className="text-caption text-brand-text-muted">{t('coach:inbox.updating')}</p>}
               </div>

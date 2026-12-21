@@ -1,10 +1,18 @@
-﻿import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Eye, Plus, RefreshCw, Search, UserX, X } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, Dialog, EmptyState, Input, Select, Spinner, Textarea, useToast } from '@/components/ui'
 import { ApiError } from '@/lib/api/client'
+import { apiFieldErrors } from '@/lib/api/fieldErrors'
 import { createClient, listClients } from '@/features/clients/api'
+import {
+  emptyClientForm,
+  formToClientProfileFields,
+  validateClientForm,
+  type ClientFormErrors,
+  type ClientFormState,
+} from '@/features/clients/profileForm'
 import type { ClientListItem, ClientListQuery, CreateClientPayload } from '@/features/clients/types'
 import { toCoachClientProfile } from '@/routes/routePaths'
 import { cx } from '@/components/ui/shared/cx'
@@ -14,26 +22,13 @@ const PAGE_SIZE = 10
 type StatusFilter = '' | 'active' | 'inactive'
 type SortValue = 'newest' | 'oldest'
 
-type FormState = {
-  fullName: string
-  email: string
-  temporaryPassword: string
-  phoneNumber: string
-  dateOfBirth: string
-  gender: '' | 'male' | 'female' | 'other'
-  coachNotes: string
-}
-
-type FormErrors = Partial<Record<keyof FormState, string>>
-
-const emptyForm: FormState = {
-  fullName: '',
-  email: '',
-  temporaryPassword: '',
-  phoneNumber: '',
-  dateOfBirth: '',
-  gender: '',
-  coachNotes: '',
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4 rounded-xl border border-brand-border-subtle bg-brand-background-elevated/40 p-4">
+      <h3 className="text-label font-semibold text-brand-text">{title}</h3>
+      {children}
+    </section>
+  )
 }
 
 function formatDate(value: string, locale: string): string {
@@ -42,21 +37,10 @@ function formatDate(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(d)
 }
 
-function normalizePayload(form: FormState): CreateClientPayload {
-  return {
-    fullName: form.fullName.trim(),
-    email: form.email.trim(),
-    temporaryPassword: form.temporaryPassword,
-    phoneNumber: form.phoneNumber.trim() || null,
-    dateOfBirth: form.dateOfBirth || null,
-    gender: form.gender || null,
-    coachNotes: form.coachNotes.trim() || null,
-  }
-}
-
 export function CoachClientsPage() {
   const { t, i18n } = useTranslation(['coach', 'common'])
   const toast = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const [items, setItems] = useState<ClientListItem[]>([])
   const [page, setPage] = useState(1)
@@ -71,10 +55,39 @@ export function CoachClientsPage() {
   const [sort, setSort] = useState<SortValue>('newest')
 
   const [createOpen, setCreateOpen] = useState(false)
-  const [form, setForm] = useState<FormState>(emptyForm)
-  const [formErrors, setFormErrors] = useState<FormErrors>({})
+  const [form, setForm] = useState<ClientFormState>(emptyClientForm)
+  const [formErrors, setFormErrors] = useState<ClientFormErrors>({})
   const [submitting, setSubmitting] = useState(false)
   const [createdCredentials, setCreatedCredentials] = useState<{ email: string; password: string } | null>(null)
+  const [prefillFromMessage, setPrefillFromMessage] = useState(false)
+  const [prefillApplied, setPrefillApplied] = useState(false)
+
+  const prefillName = searchParams.get('fullName') ?? ''
+  const prefillEmail = searchParams.get('email') ?? ''
+  const prefillPhone = searchParams.get('phoneNumber') ?? ''
+  const hasPrefill = Boolean(prefillName.trim() || prefillEmail.trim() || prefillPhone.trim())
+
+  // Contact-inbox conversion only opens the form with prefilled details; it never creates an account.
+  useEffect(() => {
+    if (!hasPrefill || prefillApplied) return
+    // Defer state writes so this effect cannot cause a cascading render.
+    queueMicrotask(() => {
+      setForm({
+        ...emptyClientForm,
+        fullName: prefillName.slice(0, 200),
+        email: prefillEmail.slice(0, 256),
+        phoneNumber: prefillPhone.slice(0, 30),
+      })
+      setPrefillFromMessage(true)
+      setPrefillApplied(true)
+      setCreateOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('fullName')
+      next.delete('email')
+      next.delete('phoneNumber')
+      setSearchParams(next, { replace: true })
+    })
+  }, [hasPrefill, prefillApplied, prefillEmail, prefillName, prefillPhone, searchParams, setSearchParams])
 
   // Debounce search input
   useEffect(() => {
@@ -114,9 +127,11 @@ export function CoachClientsPage() {
   }, [load])
 
   function openCreate() {
-    setForm(emptyForm)
+    setForm(emptyClientForm)
     setFormErrors({})
     setCreatedCredentials(null)
+    setPrefillFromMessage(false)
+    setPrefillApplied(false)
     setCreateOpen(true)
   }
 
@@ -127,40 +142,57 @@ export function CoachClientsPage() {
     setCreatedCredentials(null)
   }
 
-  function validate(): boolean {
-    const next: FormErrors = {}
-    const name = form.fullName.trim()
-    const email = form.email.trim()
-    if (!name) next.fullName = t('coach:clients.validation.required')
-    else if (name.length < 2) next.fullName = t('coach:clients.validation.nameMin')
-    if (!email) next.email = t('coach:clients.validation.required')
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = t('coach:clients.validation.email')
-    if (!form.temporaryPassword) next.temporaryPassword = t('coach:clients.validation.required')
-    else if (form.temporaryPassword.length < 8) next.temporaryPassword = t('coach:clients.validation.passwordMin')
-    if (form.phoneNumber.trim() && form.phoneNumber.trim().length > 30) next.phoneNumber = t('coach:clients.validation.phoneMax')
-    setFormErrors(next)
-    return Object.keys(next).length === 0
+  function update<K extends keyof ClientFormState>(key: K, value: ClientFormState[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }))
+    setFormErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
   async function onCreate(e: FormEvent) {
     e.preventDefault()
     if (submitting) return
-    if (!validate()) return
+    const nextErrors = validateClientForm(form, (key) => t(key), { requireEmail: true, requirePassword: true })
+    setFormErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+
     setSubmitting(true)
     try {
-      const payload = normalizePayload(form)
+      const payload: CreateClientPayload = {
+        ...formToClientProfileFields(form),
+        email: form.email.trim(),
+        temporaryPassword: form.temporaryPassword ?? '',
+        coachNotes: form.coachNotes.trim() || null,
+      }
       const created = await createClient(payload)
-      setCreatedCredentials({ email: created.email, password: form.temporaryPassword })
-      toast.notify({ variant: 'success', title: t('coach:clients.createSuccessTitle'), message: t('coach:clients.createSuccessMessage') })
+      setCreatedCredentials({ email: created.email, password: form.temporaryPassword ?? '' })
+      toast.notify({
+        variant: 'success',
+        title: t('coach:clients.createSuccessTitle'),
+        message: t('coach:clients.createSuccessMessage'),
+      })
       setPage(1)
       await load()
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
+        const serverErrors = apiFieldErrors<keyof ClientFormErrors>(err.payload)
+        if (Object.keys(serverErrors).length > 0) {
+          setFormErrors((prev) => ({ ...prev, ...serverErrors }))
+          return
+        }
+      }
       if (err instanceof ApiError && err.status === 409) {
         setFormErrors((prev) => ({ ...prev, email: t('coach:clients.validation.duplicateEmail') }))
       } else if (err instanceof ApiError && err.status === 400) {
-        toast.notify({ variant: 'error', title: t('coach:clients.createErrorTitle'), message: t('coach:clients.validation.invalidForm') })
+        toast.notify({
+          variant: 'error',
+          title: t('coach:clients.createErrorTitle'),
+          message: err.payload?.detail ?? t('coach:clients.validation.invalidForm'),
+        })
       } else {
-        toast.notify({ variant: 'error', title: t('coach:clients.createErrorTitle'), message: t('coach:clients.createErrorMessage') })
+        toast.notify({
+          variant: 'error',
+          title: t('coach:clients.createErrorTitle'),
+          message: t('coach:clients.createErrorMessage'),
+        })
       }
     } finally {
       setSubmitting(false)
@@ -186,6 +218,30 @@ export function CoachClientsPage() {
     { value: 'male', label: t('coach:clients.form.genderMale') },
     { value: 'female', label: t('coach:clients.form.genderFemale') },
     { value: 'other', label: t('coach:clients.form.genderOther') },
+  ]), [t])
+
+  const goalOptions = useMemo(() => ([
+    { value: '', label: t('common:selectOption') },
+    ...(['FatLoss', 'MuscleGain', 'Maintenance', 'Strength', 'GeneralFitness', 'Other'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.goals.${value}`),
+    })),
+  ]), [t])
+
+  const experienceOptions = useMemo(() => ([
+    { value: '', label: t('common:selectOption') },
+    ...(['Beginner', 'Intermediate', 'Advanced'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.experience.${value}`),
+    })),
+  ]), [t])
+
+  const locationOptions = useMemo(() => ([
+    { value: '', label: t('common:selectOption') },
+    ...(['Gym', 'Home', 'Both'] as const).map((value) => ({
+      value,
+      label: t(`coach:clients.form.locations.${value}`),
+    })),
   ]), [t])
 
   const hasActiveFilters = Boolean(search || status)
@@ -392,7 +448,9 @@ export function CoachClientsPage() {
         description={createdCredentials ? t('coach:clients.createdDescription') : t('coach:clients.createDescription')}
         size="lg"
         footer={createdCredentials ? (
-          <Button onClick={() => { setCreateOpen(false); setCreatedCredentials(null); setForm(emptyForm) }}>{t('common:close')}</Button>
+          <Button onClick={() => { setCreateOpen(false); setCreatedCredentials(null); setForm(emptyClientForm) }}>
+            {t('common:close')}
+          </Button>
         ) : (
           <>
             <Button variant="secondary" type="button" onClick={closeCreate} disabled={submitting}>{t('common:cancel')}</Button>
@@ -419,74 +477,204 @@ export function CoachClientsPage() {
           </div>
         ) : (
           <form id="create-client-form" onSubmit={onCreate} className="space-y-4" noValidate>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label={t('coach:clients.form.fullNameLabel')}
-                value={form.fullName}
-                onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
-                error={formErrors.fullName}
-                required
-                maxLength={200}
-                autoComplete="name"
+            {prefillFromMessage && (
+              <div className="rounded-lg border border-brand-primary bg-brand-primary-subtle px-4 py-3 text-body-small text-brand-text" role="status">
+                {t('coach:clients.prefillNotice')}
+              </div>
+            )}
+
+            <FormSection title={t('coach:clients.form.sectionAccount')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label={t('coach:clients.form.fullNameLabel')}
+                  value={form.fullName}
+                  onChange={(e) => update('fullName', e.target.value)}
+                  error={formErrors.fullName}
+                  required
+                  maxLength={200}
+                  autoComplete="name"
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.emailLabel')}
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => update('email', e.target.value)}
+                  error={formErrors.email}
+                  required
+                  maxLength={256}
+                  autoComplete="email"
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.tempPasswordLabel')}
+                  type="text"
+                  value={form.temporaryPassword ?? ''}
+                  onChange={(e) => update('temporaryPassword', e.target.value)}
+                  error={formErrors.temporaryPassword}
+                  helperText={t('coach:clients.form.tempPasswordHelp')}
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete="off"
+                  disabled={submitting}
+                />
+              </div>
+            </FormSection>
+
+            <FormSection title={t('coach:clients.form.sectionPersonal')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label={t('coach:clients.form.phoneLabel')}
+                  value={form.phoneNumber}
+                  onChange={(e) => update('phoneNumber', e.target.value)}
+                  error={formErrors.phoneNumber}
+                  maxLength={30}
+                  autoComplete="tel"
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.dateOfBirthLabel')}
+                  type="date"
+                  value={form.dateOfBirth}
+                  onChange={(e) => update('dateOfBirth', e.target.value)}
+                  error={formErrors.dateOfBirth}
+                  disabled={submitting}
+                />
+                <Select
+                  label={t('coach:clients.form.genderLabel')}
+                  value={form.gender}
+                  onChange={(e) => update('gender', e.target.value as ClientFormState['gender'])}
+                  options={genderOptions}
+                  error={formErrors.gender}
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.heightCmLabel')}
+                  type="number"
+                  inputMode="decimal"
+                  min={100}
+                  max={250}
+                  step="0.01"
+                  value={form.heightCm}
+                  onChange={(e) => update('heightCm', e.target.value)}
+                  error={formErrors.heightCm}
+                  helperText={t('coach:clients.form.heightCmHelp')}
+                  disabled={submitting}
+                />
+              </div>
+            </FormSection>
+
+            <FormSection title={t('coach:clients.form.sectionGoals')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Select
+                  label={t('coach:clients.form.primaryGoalLabel')}
+                  value={form.primaryGoal}
+                  onChange={(e) => update('primaryGoal', e.target.value as ClientFormState['primaryGoal'])}
+                  options={goalOptions}
+                  error={formErrors.primaryGoal}
+                  disabled={submitting}
+                />
+                <Select
+                  label={t('coach:clients.form.experienceLevelLabel')}
+                  value={form.experienceLevel}
+                  onChange={(e) => update('experienceLevel', e.target.value as ClientFormState['experienceLevel'])}
+                  options={experienceOptions}
+                  error={formErrors.experienceLevel}
+                  disabled={submitting}
+                />
+                <Select
+                  label={t('coach:clients.form.trainingLocationLabel')}
+                  value={form.trainingLocation}
+                  onChange={(e) => update('trainingLocation', e.target.value as ClientFormState['trainingLocation'])}
+                  options={locationOptions}
+                  error={formErrors.trainingLocation}
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.trainingDaysPerWeekLabel')}
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={7}
+                  step={1}
+                  value={form.trainingDaysPerWeek}
+                  onChange={(e) => update('trainingDaysPerWeek', e.target.value)}
+                  error={formErrors.trainingDaysPerWeek}
+                  helperText={t('coach:clients.form.trainingDaysHelp')}
+                  disabled={submitting}
+                />
+                <div className="sm:col-span-2">
+                  <Textarea
+                    label={t('coach:clients.form.goalDetailsLabel')}
+                    value={form.goalDetails}
+                    onChange={(e) => update('goalDetails', e.target.value)}
+                    placeholder={t('coach:clients.form.goalDetailsPlaceholder')}
+                    error={formErrors.goalDetails}
+                    maxLength={1000}
+                    rows={3}
+                    disabled={submitting}
+                  />
+                </div>
+              </div>
+            </FormSection>
+
+            <FormSection title={t('coach:clients.form.sectionHealth')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Textarea
+                    label={t('coach:clients.form.healthNotesLabel')}
+                    value={form.healthNotes}
+                    onChange={(e) => update('healthNotes', e.target.value)}
+                    placeholder={t('coach:clients.form.healthNotesPlaceholder')}
+                    error={formErrors.healthNotes}
+                    maxLength={2000}
+                    rows={3}
+                    disabled={submitting}
+                  />
+                </div>
+                <Input
+                  label={t('coach:clients.form.whatsappNumberLabel')}
+                  value={form.whatsappNumber}
+                  onChange={(e) => update('whatsappNumber', e.target.value)}
+                  error={formErrors.whatsappNumber}
+                  maxLength={30}
+                  autoComplete="tel"
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.emergencyContactNameLabel')}
+                  value={form.emergencyContactName}
+                  onChange={(e) => update('emergencyContactName', e.target.value)}
+                  error={formErrors.emergencyContactName}
+                  maxLength={200}
+                  disabled={submitting}
+                />
+                <Input
+                  label={t('coach:clients.form.emergencyContactPhoneLabel')}
+                  value={form.emergencyContactPhone}
+                  onChange={(e) => update('emergencyContactPhone', e.target.value)}
+                  error={formErrors.emergencyContactPhone}
+                  maxLength={30}
+                  autoComplete="tel"
+                  disabled={submitting}
+                />
+              </div>
+            </FormSection>
+
+            <FormSection title={t('coach:clients.form.sectionCoachNotes')}>
+              <Textarea
+                label={t('coach:clients.form.coachNotesLabel')}
+                value={form.coachNotes}
+                onChange={(e) => update('coachNotes', e.target.value)}
+                placeholder={t('coach:clients.form.coachNotesPlaceholder')}
+                error={formErrors.coachNotes}
+                maxLength={4000}
+                rows={4}
                 disabled={submitting}
               />
-              <Input
-                label={t('coach:clients.form.emailLabel')}
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                error={formErrors.email}
-                required
-                maxLength={256}
-                autoComplete="email"
-                disabled={submitting}
-              />
-              <Input
-                label={t('coach:clients.form.tempPasswordLabel')}
-                type="text"
-                value={form.temporaryPassword}
-                onChange={(e) => setForm((p) => ({ ...p, temporaryPassword: e.target.value }))}
-                error={formErrors.temporaryPassword}
-                helperText={t('coach:clients.form.tempPasswordHelp')}
-                required
-                minLength={8}
-                maxLength={128}
-                autoComplete="off"
-                disabled={submitting}
-              />
-              <Input
-                label={t('coach:clients.form.phoneLabel')}
-                value={form.phoneNumber}
-                onChange={(e) => setForm((p) => ({ ...p, phoneNumber: e.target.value }))}
-                error={formErrors.phoneNumber}
-                maxLength={30}
-                autoComplete="tel"
-                disabled={submitting}
-              />
-              <Input
-                label={t('coach:clients.form.dateOfBirthLabel')}
-                type="date"
-                value={form.dateOfBirth}
-                onChange={(e) => setForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
-                disabled={submitting}
-              />
-              <Select
-                label={t('coach:clients.form.genderLabel')}
-                value={form.gender}
-                onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value as FormState['gender'] }))}
-                options={genderOptions}
-                disabled={submitting}
-              />
-            </div>
-            <Textarea
-              label={t('coach:clients.form.coachNotesLabel')}
-              value={form.coachNotes}
-              onChange={(e) => setForm((p) => ({ ...p, coachNotes: e.target.value }))}
-              placeholder={t('coach:clients.form.coachNotesPlaceholder')}
-              maxLength={4000}
-              rows={4}
-              disabled={submitting}
-            />
+            </FormSection>
+
             <p className="text-xs text-brand-text-muted">{t('coach:clients.form.requiredNote')}</p>
           </form>
         )}

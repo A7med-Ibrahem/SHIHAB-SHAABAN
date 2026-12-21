@@ -21,6 +21,7 @@ Source of truth: `src/routes/routePaths.ts`, `src/routes/AppRoutes.tsx`, `src/ro
 | URL | Guard | Page/component | Status |
 |---|---|---|---|
 | `/login` | `GuestRoute` (`src/routes/guards/GuestRoute.tsx`) | `src/pages/public/LoginPage.tsx` | Functional API-backed login (`POST /api/v1/auth/login`), role redirect, location-state return. No registration. |
+| `/change-password` | `ProtectedRoute` for `coach`/`client`; deliberately outside `MustChangePasswordGuard` | `src/pages/public/ChangePasswordPage.tsx` | Authenticated password change (`POST /api/v1/auth/change-password`). Forced destination while `MustChangePassword` is `true`; EN/AR, no public registration. |
 
 ## Coach dashboard routes (protected)
 Guard/layout: `<ProtectedRoute allowedRoles={['coach']}>` + `src/layouts/coach/CoachLayout.tsx`.
@@ -30,8 +31,8 @@ Guard/layout: `<ProtectedRoute allowedRoles={['coach']}>` + `src/layouts/coach/C
 | `/coach` | `src/pages/coach/CoachOverviewPage.tsx` | **Functional (real API)**. Loads contact summary from `GET /api/v1/contact-messages/summary`; shows account info and links. |
 | `/coach/contact-messages` | `src/pages/coach/CoachContactInboxPage.tsx` | **Functional (real API)**. List/detail/search/filter/sort/pagination and status update (`GET/GET id/PATCH status`). |
 | `/coach/transformations` | `RoutePlaceholder` via `placeholderRoute(...)` | Placeholder ("Coming soon") |
-| `/coach/clients` | `CoachClientsPage` | Implemented (real coach client list/search/filter/sort/pagination + create) |
-| `/coach/clients/:clientId` | `CoachClientProfilePage` | Implemented (real client details/edit/activate-deactivate) |
+| `/coach/clients` | `CoachClientsPage` | Implemented: real list/search/filter/sort/pagination; grouped create form with range/enum validation; duplicate-email 409 handling; contact-message prefill via `?fullName=&email=&phoneNumber=` (prefill only, no account creation). |
+| `/coach/clients/:clientId` | `CoachClientProfilePage` | Implemented: real grouped profile display/edit, activate/deactivate, and coach reset-password confirmation + one-time result dialog (copy + WhatsApp link without password in URL). |
 | `/coach/applications` | `RoutePlaceholder` | Placeholder |
 | `/coach/calendar` | `RoutePlaceholder` | Placeholder |
 | `/coach/workouts` | `RoutePlaceholder` | Placeholder |
@@ -63,10 +64,11 @@ Guard/layout: `<ProtectedRoute allowedRoles={['client']}>` + `src/layouts/client
 | `/client/progress` | `RoutePlaceholder` | Placeholder |
 | `/client/check-ins` | `RoutePlaceholder` | Placeholder |
 | `/client/subscription` | `RoutePlaceholder` | Placeholder |
-| `/client/profile` | `ClientProfilePage` | Functional read-only own-profile view |
+| `/client/profile` | `ClientProfilePage` | Functional editable own-profile form: personal/goal/training/health/emergency groups; dashboard-consistent completion indicator; password-change entry point; EN/AR RTL; never shows `CoachNotes`. |
 
 Notes:
-- Client dashboard/profile use `GET /api/v1/client/dashboard` (ClientOnly; identity from JWT).
+- Client dashboard/completion uses `GET /api/v1/client/dashboard` (ClientOnly; identity from JWT); profile reads/writes use `GET/PUT /api/v1/client/profile`.
+- `MustChangePasswordGuard` (`src/routes/guards/MustChangePasswordGuard.tsx`) wraps all routes except `/change-password` and redirects authenticated users with `MustChangePassword=true`. Backend authorization remains authoritative.
 - Client navigation config: `src/layouts/client/clientNavigation.ts`.
 
 ## Developer / internal routes (development only)
@@ -84,9 +86,13 @@ Condition: rendered only when `import.meta.env.DEV` is true (stripped from produ
 | `POST /api/v1/auth/login` | Login/AuthProvider | Authenticate |
 | `POST /api/v1/auth/refresh` | AuthProvider/API client | Restore/refresh session |
 | `POST /api/v1/auth/logout` | AuthProvider | Revoke refresh token |
-| `GET /api/v1/auth/me` | API exists (auth) | Current user; frontend auth flow primarily uses login/refresh payloads + stored user |
+| `POST /api/v1/auth/change-password` | ChangePasswordPage | Verify current password, set new password, clear `MustChangePassword`, revoke other refresh tokens (204) |
+| `GET /api/v1/auth/me` | AuthProvider/auth checks | Current user incl. `MustChangePassword`; backend remains authoritative |
 | `GET /api/v1/contact-messages/summary` | Coach overview | Dashboard counts |
 | `GET /api/v1/contact-messages` | Coach inbox | Paged/filtered list |
 | `GET /api/v1/contact-messages/{id}` | Coach inbox | Detail |
 | `PATCH /api/v1/contact-messages/{id}/status` | Coach inbox | Status update |
-| `GET /api/v1/client/dashboard` | Client dashboard/profile | Own profile summary + profile completion (ClientOnly) |
+| `GET /api/v1/client/dashboard` | Client dashboard/profile | Own profile summary + profile completion (ClientOnly; original five fields only) |
+| `GET /api/v1/client/profile` | ClientProfilePage | Own full editable profile (ClientOnly); no `CoachNotes` |
+| `PUT /api/v1/client/profile` | ClientProfilePage | Save own allowed profile fields (ClientOnly); Email/Role/IsActive/CoachNotes/CreatedAt not editable |
+| `POST /api/v1/coach/clients/{id}/reset-password` | CoachClientProfilePage | Coach-only one-time temporary password; revokes all client tokens; sets `MustChangePassword` |

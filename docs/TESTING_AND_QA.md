@@ -4,7 +4,7 @@
 - Task reports: `docs/reports/TASK_06A_IMPLEMENTATION_REPORT.md`, `TASK_07_IMPLEMENTATION_REPORT.md`, `TASK_08_IMPLEMENTATION_REPORT.md`, `TASKS_09_12_IMPLEMENTATION_REPORT.md`.
 - Browser QA evidence: `docs/reports/tasks-09-12-evidence/README.md`, `qa-results.json`, `screenshots/`, `qa-harness.cjs`.
 - Backend unit tests: `backend/tests/ShihabShaaban.UnitTests/*`.
-- Playwright E2E: `e2e/task17.spec.ts`, `playwright.config.ts`, `test-results/.last-run.json`.
+- Playwright E2E: `e2e/task17.spec.ts`, `e2e/phase1.spec.ts` (written, not executed in this environment), `playwright.config.ts`, `test-results/.last-run.json`.
 - Task 17/17.1 verification summary: conversation checkpoint.
 
 ## Automated / command verification (reported)
@@ -23,7 +23,7 @@
 | npm audit (Task 17) | `npm audit` | 0 vulnerabilities after patching `cross-spawn` and `minimatch` | Checkpoint / README |
 
 ## Unit test inventory (backend)
-Total: 10 tests.
+Current total after Phase 1: 36 tests. The list below is the historical 10-test inventory recorded before later additions; Phase 1 added `backend/tests/ShihabShaaban.UnitTests/Phase1ServiceTests.cs`.
 
 ### `AuthAndContactTests.cs` (7)
 - `PasswordHasherServiceTests.Hash_And_Verify_RoundTrip`
@@ -104,3 +104,32 @@ npm run test:e2e
 - Backend: `dotnet build backend/ShihabShaaban.slnx` PASS (0 errors; existing NuGet advisories only). `dotnet test backend/ShihabShaaban.slnx` PASS (16/16).
 - Local API verification (running backend http://localhost:5180): coach login PASS; client login PASS; client GET /api/v1/coach/clients blocked 403; coach list/create/update/deactivate/reactivate PASS; created client login PASS; deactivated client login blocked 401; duplicate email blocked 409.
 - No new Playwright spec added for client management in this pass.
+
+## Phase 1 Client Foundation Verification Addendum (2026-12-20)
+
+| Area | Command / check | Result | Notes |
+|---|---|---|---|
+| Frontend types | `npm run typecheck` | PASS | No errors. |
+| Frontend lint | `npm run lint` | PASS | No errors/warnings after the contact-inbox prefill effect was deferred with `queueMicrotask`. |
+| Frontend production build | `npm run build` | PASS | Only the pre-existing 500 kB chunk-size warning. |
+| Backend build | `dotnet build backend/ShihabShaaban.slnx -c Release --no-restore` | PASS | 0 errors; 8 warnings, all existing NuGet advisories. |
+| Backend unit tests | `dotnet test backend/ShihabShaaban.slnx -c Release --no-restore` | PASS | `Failed: 0, Passed: 36, Skipped: 0, Total: 36`. |
+| Migration script generation | `dotnet ef migrations script --idempotent --project backend/src/ShihabShaaban.Infrastructure --startup-project backend/src/ShihabShaaban.API -o backend/migrations-sql/phase1.sql` | PASS | Generated `backend/migrations-sql/phase1.sql`; reviewed as guarded, idempotent, ADD-only, and secret-free. |
+| Fresh LocalDB migration | Apply idempotent script to a new `ShihabShaabanDb` | PASS | SELECT checks returned `1 10 10 5 1`. |
+| Upgrade with existing data | Apply script to a DB already containing rows | PASS | SELECT checks returned `1 1 1 1 1 5`; existing data preserved. |
+| Idempotency rerun | Re-run the same SQL script | PASS | Clean; no duplicate columns/constraints and no errors. |
+| E2E discovery | `npx playwright test e2e/phase1.spec.ts --list` | PASS | `Total: 2 tests in 1 file`; spec loads/lists tests, but this does **not** imply execution. |
+
+### Phase 1 E2E coverage written (`e2e/phase1.spec.ts`)
+- Client edits all extended profile fields; response never contains `coachNotes`.
+- Authenticated password change: old password becomes 401, new password works, `mustChangePassword` is `false`.
+- Duplicate email create returns a visible 409 validation message in the coach form.
+- Coach reset shows a one-time password, copy writes the same value to clipboard, and the WhatsApp link does not contain the password.
+- Reset sets `mustChangePassword = true` and revokes an existing refresh token.
+- `MustChangePasswordGuard` forces `/change-password` and clears after a successful change.
+- Contact-message conversion only prefills name/email/phone; no account is created.
+
+### Phase 1 E2E execution status
+- **NOT RUN in this environment.** `http://localhost:5180/api/v1/health` was unavailable, and `E2E_API_BASE_URL`, `E2E_COACH_EMAIL`, and `E2E_COACH_PASSWORD` were missing.
+- The spec refuses any non-local `E2E_API_BASE_URL`, so it must never be pointed at the production API.
+- Run it only with the local backend, LocalDB, and development secrets available as described in `backend/README.md`.

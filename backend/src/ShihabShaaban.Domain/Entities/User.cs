@@ -9,6 +9,8 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public Enums.UserRole Role { get; set; }
     public bool IsActive { get; set; } = true;
+    /// <summary>True after a coach resets the password; the client must change it at next sign-in.</summary>
+    public bool MustChangePassword { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
     public DateTime? LastLoginAtUtc { get; set; }

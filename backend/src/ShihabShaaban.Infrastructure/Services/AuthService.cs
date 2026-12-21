@@ -122,8 +122,51 @@ public class AuthService(
         return MapUser(user);
     }
 
+    public async Task<PasswordOperationResult> ChangePasswordAsync(
+        Guid userId,
+        ChangePasswordRequest request,
+        CancellationToken ct)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(x => x.Id == userId && x.IsActive, ct);
+        if (user is null)
+            return new PasswordOperationResult(false, ErrorCode: "account_disabled", ErrorMessage: "Account is not active.");
+
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword) || string.IsNullOrWhiteSpace(request.NewPassword))
+            return new PasswordOperationResult(false, ErrorCode: "validation_error", ErrorMessage: "Both password fields are required.");
+
+        if (request.NewPassword.Length is < 8 or > 128)
+            return new PasswordOperationResult(false, ErrorCode: "validation_error", ErrorMessage: "New password must be between 8 and 128 characters.");
+
+        if (!passwordHasher.VerifyPassword(request.CurrentPassword, user.PasswordHash))
+            return new PasswordOperationResult(false, ErrorCode: "invalid_current_password", ErrorMessage: "Current password is incorrect.");
+
+        if (passwordHasher.VerifyPassword(request.NewPassword, user.PasswordHash))
+            return new PasswordOperationResult(false, ErrorCode: "same_password", ErrorMessage: "Choose a different password.");
+
+        var now = DateTime.UtcNow;
+        user.PasswordHash = passwordHasher.HashPassword(request.NewPassword);
+        user.MustChangePassword = false;
+        user.UpdatedAtUtc = now;
+
+        // Keep only the caller's current refresh token, when supplied.
+        var keepHash = string.IsNullOrWhiteSpace(request.RefreshToken) ? null : jwt.HashToken(request.RefreshToken);
+        var active = await db.RefreshTokens
+            .Where(x => x.UserId == userId && x.RevokedAtUtc == null && x.ExpiresAtUtc > now)
+            .ToListAsync(ct);
+        foreach (var token in active)
+        {
+            if (keepHash is not null && string.Equals(token.TokenHash, keepHash, StringComparison.Ordinal))
+                continue;
+            token.RevokedAtUtc = now;
+            token.RevocationReason = "password_changed";
+        }
+
+        await db.SaveChangesAsync(ct);
+        return new PasswordOperationResult(true);
+    }
+
     public static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
 
     private static AuthUserDto MapUser(User user) =>
-        new(user.Id, user.FullName, user.Email, user.Role.ToString(), user.IsActive);
+        new(user.Id, user.FullName, user.Email, user.Role.ToString(), user.IsActive, user.MustChangePassword);
 }

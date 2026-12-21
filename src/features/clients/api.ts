@@ -4,6 +4,7 @@ import type {
   ClientProfile,
   CreateClientPayload,
   PagedClients,
+  ResetClientPasswordResponse,
   UpdateClientPayload,
 } from './types'
 
@@ -41,5 +42,11 @@ export function updateClientStatus(id: string, isActive: boolean): Promise<Clien
   return apiRequest<ClientProfile>(`/api/v1/coach/clients/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
     body: { isActive },
+  })
+}
+
+export function resetClientPassword(id: string): Promise<ResetClientPasswordResponse> {
+  return apiRequest<ResetClientPasswordResponse>(`/api/v1/coach/clients/${encodeURIComponent(id)}/reset-password`, {
+    method: 'POST',
   })
 }

@@ -11,6 +11,7 @@ export const routePaths = {
     pricing: '/pricing',
     contact: '/contact',
     login: '/login',
+    changePassword: '/change-password',
   },
   coach: {
     root: '/coach',
