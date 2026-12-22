@@ -2,11 +2,12 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarDays,
   CheckCircle2,
   Circle,
-  ClipboardList,
+  CreditCard,
   Dumbbell,
   Mail,
   Phone,
@@ -20,11 +21,13 @@ import { useAuth } from '@/features/auth/useAuth'
 import { getClientDashboard } from '@/features/client/api'
 import type { ClientDashboardDto } from '@/features/client/types'
 import { routePaths } from '@/routes/routePaths'
+import { getMySubscription } from '@/features/subscriptions/api'
+import type { ClientSubscriptionView } from '@/features/subscriptions/types'
 
 function formatDate(value: string | null | undefined, locale: string): string {
-  if (!value) return '—'
+  if (!value) return '-'
   const date = value.length <= 10 ? new Date(`${value}T00:00:00`) : new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return '-'
   return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(date)
 }
 
@@ -33,13 +36,16 @@ function formatToday(locale: string): string {
 }
 
 export function ClientDashboardPage() {
-  const { t, i18n } = useTranslation(['client', 'common'])
+  const { t, i18n } = useTranslation(['client', 'common', 'phase2'])
   const { state } = useAuth()
   const authUser = state.status === 'authenticated' ? state.user : null
 
   const [data, setData] = useState<ClientDashboardDto | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [subView, setSubView] = useState<ClientSubscriptionView | null>(null)
+  const [subLoading, setSubLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -71,6 +77,23 @@ export function ClientDashboardPage() {
     void run()
     return () => { mounted = false }
   }, [t])
+
+  useEffect(() => {
+    let mounted = true
+    async function run() {
+      setSubLoading(true)
+      try {
+        const result = await getMySubscription()
+        if (mounted) setSubView(result)
+      } catch {
+        // non-blocking
+      } finally {
+        if (mounted) setSubLoading(false)
+      }
+    }
+    void run()
+    return () => { mounted = false }
+  }, [])
 
   const locale = i18n.language.startsWith('ar') ? 'ar-EG' : 'en-US'
   const displayName = (data?.profile.fullName?.trim() || authUser?.fullName?.trim() || t('client:clientAccount'))
@@ -121,9 +144,26 @@ export function ClientDashboardPage() {
   }
 
   const profile = data.profile
+  const current = subView?.current ?? null
+  const showExpiryBanner = !!current && (current.effectiveStatus === 'Expired' || (current.effectiveStatus === 'Active' && current.daysRemaining <= 7))
+  const bannerExpired = current?.effectiveStatus === 'Expired'
+
+  const statusVariant = (st: string): 'success' | 'warning' | 'error' | 'neutral' => st === 'Active' ? 'success' : st === 'Paused' ? 'warning' : st === 'Expired' ? 'error' : 'neutral'
+  const payVariant = (st: string): 'success' | 'warning' | 'error' | 'neutral' => st === 'Paid' ? 'success' : st === 'PartiallyPaid' ? 'warning' : st === 'Unpaid' ? 'error' : 'neutral'
+  const fmtMoney = (value: number | null | undefined) => value === null || value === undefined ? '-' : new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 }).format(value)
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      {showExpiryBanner && (
+        <div className={`rounded-lg border px-4 py-3 text-sm flex items-start gap-3 ${bannerExpired ? 'border-error/40 bg-error/10 text-error' : 'border-warning/40 bg-warning/10 text-warning'}`} role="status">
+          <AlertTriangle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <p className="font-medium">{bannerExpired ? t('phase2:client.bannerExpired') : t('phase2:client.bannerExpiring', { days: current?.daysRemaining ?? 0 })}</p>
+            <Link to={routePaths.client.subscription} className="underline mt-1 inline-block">{t('phase2:subscriptions.open')}</Link>
+          </div>
+        </div>
+      )}
+
       {/* Welcome */}
       <Card className="overflow-hidden border-brand-border-strong bg-gradient-to-br from-brand-surface-elevated to-brand-surface">
         <CardContent className="p-6 md:p-8">
@@ -199,6 +239,43 @@ export function ClientDashboardPage() {
           </CardContent>
         </Card>
 
+        {/* Subscription status */}
+        <Card>
+          <CardHeader>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <CreditCard aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('phase2:client.title')}
+            </h3>
+            <p className="mt-1 text-body-small text-brand-text-secondary">{t('phase2:client.subtitle')}</p>
+          </CardHeader>
+          <CardContent>
+            {subLoading ? (
+              <div className="flex items-center gap-2 text-brand-text-secondary"><Spinner size="sm" /><span>{t('common:loading')}</span></div>
+            ) : !current ? (
+              <p className="text-body-small text-brand-text-secondary">{t('phase2:client.empty')}</p>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant={statusVariant(current.effectiveStatus)}>{t(`phase2:subscriptions.statuses.${current.effectiveStatus}`)}</Badge>
+                  <Badge variant={payVariant(current.paymentStatus)}>{t(`phase2:subscriptions.paymentStatuses.${current.paymentStatus}`)}</Badge>
+                </div>
+                <dl className="space-y-2 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-brand-text-muted">{t('phase2:client.plan')}</dt><dd className="text-brand-text font-medium">{current.planName}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-brand-text-muted">{t('phase2:client.endDate')}</dt><dd className="text-brand-text">{formatDate(current.endDate, locale)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-brand-text-muted">{t('phase2:client.daysRemaining')}</dt><dd className="text-brand-text">{current.daysRemaining}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-brand-text-muted">{t('phase2:client.balance')}</dt><dd className="text-brand-text">{fmtMoney(current.balanceDue)}</dd></div>
+                </dl>
+                <Link to={routePaths.client.subscription} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover transition-colors">
+                  {t('phase2:subscriptions.open')}
+                  <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+                </Link>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Profile completion */}
         <Card>
           <CardHeader>
@@ -238,88 +315,30 @@ export function ClientDashboardPage() {
             </Link>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Quick navigation */}
-      <div>
-        <div className="mb-3">
-          <h3 className="text-h4 text-brand-text">{t('client:dashboard.quickAccess')}</h3>
-          <p className="mt-1 text-body-small text-brand-text-secondary">{t('client:dashboard.quickAccessDesc')}</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {quickLinks.map((item) => (
-            <Link key={item.to} to={item.to} className="group rounded-xl border border-brand-border bg-brand-surface p-5 transition-colors hover:border-brand-border-strong hover:bg-brand-surface-elevated focus-visible:shadow-focus focus-visible:outline-none">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-brand-primary-subtle text-brand-primary">
-                  <item.icon aria-hidden="true" className="size-5" />
+        {/* Quick navigation */}
+        <div className="lg:col-span-2">
+          <div className="mb-3">
+            <h3 className="text-h4 text-brand-text">{t('client:dashboard.quickAccess')}</h3>
+            <p className="mt-1 text-body-small text-brand-text-secondary">{t('client:dashboard.quickAccessDesc')}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {quickLinks.map((item) => (
+              <Link key={item.to} to={item.to} className="group rounded-xl border border-brand-border bg-brand-surface p-5 transition-colors hover:border-brand-border-strong hover:bg-brand-surface-elevated focus-visible:shadow-focus focus-visible:outline-none">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-lg bg-brand-primary-subtle text-brand-primary">
+                    <item.icon aria-hidden="true" className="size-5" />
+                  </div>
+                  <ArrowRight aria-hidden="true" className="size-4 text-brand-text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
                 </div>
-                <ArrowRight aria-hidden="true" className="size-4 text-brand-text-muted transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
-              </div>
-              <p className="mt-4 text-label font-semibold text-brand-text">{item.label}</p>
-              <p className="mt-1 text-caption text-brand-text-secondary">{item.description}</p>
-            </Link>
-          ))}
+                <p className="mt-4 text-label font-semibold text-brand-text">{item.label}</p>
+                <p className="mt-1 text-caption text-brand-text-secondary">{item.description}</p>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
-
-      {/* Workout / Nutrition / Progress (honest empty states - no real systems yet) */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
-              <Dumbbell aria-hidden="true" className="size-5 text-brand-primary" />
-              {t('client:dashboard.workoutTitle')}
-            </h3>
-          </CardHeader>
-          <CardContent>
-            <EmptyState
-              icon={<Dumbbell />}
-              title={t('client:dashboard.noWorkoutTitle')}
-              description={t('client:dashboard.noWorkoutDesc')}
-              action={<Link to={routePaths.client.workout} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
-              className="py-6"
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
-              <Salad aria-hidden="true" className="size-5 text-brand-primary" />
-              {t('client:dashboard.nutritionTitle')}
-            </h3>
-          </CardHeader>
-          <CardContent>
-            <EmptyState
-              icon={<Salad />}
-              title={t('client:dashboard.noNutritionTitle')}
-              description={t('client:dashboard.noNutritionDesc')}
-              action={<Link to={routePaths.client.nutrition} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
-              className="py-6"
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
-              <TrendingUp aria-hidden="true" className="size-5 text-brand-primary" />
-              {t('client:dashboard.progressTitle')}
-            </h3>
-          </CardHeader>
-          <CardContent>
-            <EmptyState
-              icon={<ClipboardList />}
-              title={t('client:dashboard.noProgressTitle')}
-              description={t('client:dashboard.noProgressDesc')}
-              action={<Link to={routePaths.client.progress} className="inline-flex items-center gap-2 text-label font-medium text-brand-primary hover:text-brand-primary-hover">{t('client:dashboard.openSection')}<ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" /></Link>}
-              className="py-6"
-            />
-          </CardContent>
-        </Card>
       </div>
     </div>
   )
 }
-
 

@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\ShihabShaaban.Domain\ShihabShaaban.Domain.csproj" />
     <ProjectReference Include="..\..\src\ShihabShaaban.Application\ShihabShaaban.Application.csproj" />
     <ProjectReference Include="..\..\src\ShihabShaaban.Infrastructure\ShihabShaaban.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ShihabShaaban.API\ShihabShaaban.API.csproj" />
   </ItemGroup>
 
 </Project>

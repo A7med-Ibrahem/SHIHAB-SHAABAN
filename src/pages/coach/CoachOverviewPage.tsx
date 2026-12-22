@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Inbox, Mail, MessageSquare, UserCircle } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CreditCard, Inbox, Mail, MessageSquare, UserCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, EmptyState, Spinner } from '@/components/ui'
 import { apiRequest } from '@/lib/api/client'
 import { useAuth } from '@/features/auth/useAuth'
 import { routePaths } from '@/routes/routePaths'
+import { getSubscriptionsSummary } from '@/features/subscriptions/api'
+import type { SubscriptionSummary } from '@/features/subscriptions/types'
 
 type ContactSummary = {
   total: number
@@ -16,13 +18,16 @@ type ContactSummary = {
 }
 
 export function CoachOverviewPage() {
-  const { t } = useTranslation(['coach', 'common'])
+  const { t } = useTranslation(['coach', 'common', 'phase2'])
   const { state } = useAuth()
   const user = state.status === 'authenticated' ? state.user : null
 
   const [summary, setSummary] = useState<ContactSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [subSummary, setSubSummary] = useState<SubscriptionSummary | null>(null)
+  const [subLoading, setSubLoading] = useState(true)
 
   useEffect(() => {
     let mounted = true
@@ -41,6 +46,23 @@ export function CoachOverviewPage() {
     void load()
     return () => { mounted = false }
   }, [t])
+
+  useEffect(() => {
+    let mounted = true
+    async function loadSubs() {
+      setSubLoading(true)
+      try {
+        const data = await getSubscriptionsSummary()
+        if (mounted) setSubSummary(data)
+      } catch {
+        // non-blocking; keep null
+      } finally {
+        if (mounted) setSubLoading(false)
+      }
+    }
+    void loadSubs()
+    return () => { mounted = false }
+  }, [])
 
   const statCards = [
     { key: 'total', label: t('coach:dashboardPage.totalMessages'), value: summary?.total ?? 0, tone: 'text-brand-text' },
@@ -127,18 +149,73 @@ export function CoachOverviewPage() {
         </Card>
       </div>
 
+      {/* Subscriptions summary */}
+      <Card>
+        <CardHeader className="flex-row items-center justify-between gap-4">
+          <div>
+            <h3 className="flex items-center gap-2 text-h4">
+              <CreditCard aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('phase2:subscriptions.title')}
+            </h3>
+            <p className="mt-1 text-body-small text-brand-text-secondary">{t('phase2:subscriptions.subtitle')}</p>
+          </div>
+          <Link
+            to={routePaths.coach.subscriptions}
+            className="inline-flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-label font-medium text-brand-text hover:bg-brand-surface-muted transition-colors"
+          >
+            {t('phase2:subscriptions.open')}
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {subLoading ? (
+            <div className="flex items-center gap-3 py-6 text-brand-text-secondary">
+              <Spinner size="sm" />
+              <span>{t('common:loading')}</span>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Link to={routePaths.coach.subscriptions} className="rounded-lg border border-brand-border bg-brand-background-elevated/40 p-4 hover:border-brand-border-strong transition-colors">
+                <div className="flex items-center gap-2 text-caption text-brand-text-muted"><CalendarClock className="size-4 text-warning" aria-hidden="true" />{t('phase2:summary.expiring7')}</div>
+                <p className="mt-2 text-h3 font-bold text-warning">{subSummary?.expiringWithin7DaysCount ?? 0}</p>
+              </Link>
+              <Link to={routePaths.coach.subscriptions} className="rounded-lg border border-brand-border bg-brand-background-elevated/40 p-4 hover:border-brand-border-strong transition-colors">
+                <div className="flex items-center gap-2 text-caption text-brand-text-muted"><AlertTriangle className="size-4 text-error" aria-hidden="true" />{t('phase2:summary.unpaidPartial')}</div>
+                <p className="mt-2 text-h3 font-bold text-error">{subSummary?.unpaidOrPartialCount ?? 0}</p>
+              </Link>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/40 p-4">
+                <p className="text-caption text-brand-text-muted">{t('phase2:summary.active')}</p>
+                <p className="mt-2 text-h3 font-bold text-brand-text">{subSummary?.activeCount ?? 0}</p>
+              </div>
+              <div className="rounded-lg border border-brand-border bg-brand-background-elevated/40 p-4">
+                <p className="text-caption text-brand-text-muted">{t('phase2:summary.expired')}</p>
+                <p className="mt-2 text-h3 font-bold text-brand-text-muted">{subSummary?.expiredCount ?? 0}</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <h3 className="text-h4">{t('coach:dashboardPage.quickActions')}</h3>
         </CardHeader>
         <CardContent>
-          <Link
-            to={routePaths.coach.contactMessages}
-            className="inline-flex items-center gap-2 rounded-md bg-brand-primary px-4 py-2.5 text-label font-semibold text-brand-text hover:bg-brand-primary-hover transition-colors"
-          >
-            <MessageSquare aria-hidden="true" className="size-4" />
-            {t('coach:dashboardPage.openInbox')}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to={routePaths.coach.contactMessages}
+              className="inline-flex items-center gap-2 rounded-md bg-brand-primary px-4 py-2.5 text-label font-semibold text-brand-text hover:bg-brand-primary-hover transition-colors"
+            >
+              <MessageSquare aria-hidden="true" className="size-4" />
+              {t('coach:dashboardPage.openInbox')}
+            </Link>
+            <Link
+              to={routePaths.coach.subscriptions}
+              className="inline-flex items-center gap-2 rounded-md border border-brand-border px-4 py-2.5 text-label font-semibold text-brand-text hover:bg-brand-surface-muted transition-colors"
+            >
+              <CreditCard aria-hidden="true" className="size-4" />
+              {t('phase2:subscriptions.open')}
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

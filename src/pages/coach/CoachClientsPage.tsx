@@ -38,7 +38,7 @@ function formatDate(value: string, locale: string): string {
 }
 
 export function CoachClientsPage() {
-  const { t, i18n } = useTranslation(['coach', 'common'])
+  const { t, i18n } = useTranslation(['coach', 'common', 'phase2'])
   const toast = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -58,7 +58,7 @@ export function CoachClientsPage() {
   const [form, setForm] = useState<ClientFormState>(emptyClientForm)
   const [formErrors, setFormErrors] = useState<ClientFormErrors>({})
   const [submitting, setSubmitting] = useState(false)
-  const [createdCredentials, setCreatedCredentials] = useState<{ email: string; password: string } | null>(null)
+  const [createdCredentials, setCreatedCredentials] = useState<{ id: string; email: string; password: string } | null>(null)
   const [prefillFromMessage, setPrefillFromMessage] = useState(false)
   const [prefillApplied, setPrefillApplied] = useState(false)
 
@@ -163,7 +163,7 @@ export function CoachClientsPage() {
         coachNotes: form.coachNotes.trim() || null,
       }
       const created = await createClient(payload)
-      setCreatedCredentials({ email: created.email, password: form.temporaryPassword ?? '' })
+      setCreatedCredentials({ id: created.id, email: created.email, password: form.temporaryPassword ?? '' })
       toast.notify({
         variant: 'success',
         title: t('coach:clients.createSuccessTitle'),
@@ -474,6 +474,15 @@ export function CoachClientsPage() {
               </div>
             </div>
             <p className="text-sm text-brand-text-secondary">{t('coach:clients.createdShareNote')}</p>
+            <div>
+              <Link
+                to={toCoachClientProfile(createdCredentials.id)}
+                className="inline-flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-text hover:bg-brand-surface-muted"
+                onClick={() => { setCreateOpen(false); setCreatedCredentials(null); setForm(emptyClientForm) }}
+              >
+                {t('phase2:subscriptions.createForClient')}
+              </Link>
+            </div>
           </div>
         ) : (
           <form id="create-client-form" onSubmit={onCreate} className="space-y-4" noValidate>

@@ -24,9 +24,11 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IPasswordHasher, PasswordHasherService>();
         services.AddScoped<DevelopmentAccountSeeder>();
+        services.AddSingleton<IEgyptClock, EgyptClock>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IContactMessageService, ContactMessageService>();
         services.AddScoped<IClientManagementService, ClientManagementService>();
+        services.AddScoped<ISubscriptionService, SubscriptionService>();
 
         return services;
     }

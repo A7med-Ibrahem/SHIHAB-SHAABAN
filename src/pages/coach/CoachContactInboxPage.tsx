@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Archive, CheckCheck, Eye, Mail, MessageSquare, RefreshCw, Search, UserPlus, X } from 'lucide-react'
+import { Archive, CheckCheck, Eye, Mail, MessageCircle, MessageSquare, RefreshCw, Search, UserPlus, X } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, EmptyState, Spinner } from '@/components/ui'
 import { apiRequest } from '@/lib/api/client'
 import { routePaths } from '@/routes/routePaths'
 import { cx } from '@/components/ui/shared/cx'
+import { buildWaMeUrl } from '@/features/subscriptions/whatsapp'
 
 type MessageStatus = 'New' | 'Read' | 'Replied' | 'Archived'
 
@@ -43,7 +44,7 @@ function statusVariant(status: MessageStatus): 'brand' | 'neutral' | 'success' |
 }
 
 export function CoachContactInboxPage() {
-  const { t, i18n } = useTranslation(['coach', 'common'])
+  const { t, i18n } = useTranslation(['coach', 'common', 'phase2'])
   const navigate = useNavigate()
   const [items, setItems] = useState<ContactMessage[]>([])
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -410,6 +411,17 @@ export function CoachContactInboxPage() {
                     <Button size="sm" onClick={() => createClientFromMessage(selected)} leadingIcon={<UserPlus className="size-4" />}>
                       {t('coach:inbox.createClient')}
                     </Button>
+                    {(() => {
+                      const wa = buildWaMeUrl(selected.phoneNumber, i18n.language.startsWith('ar')
+                        ? `مرحبا ${selected.fullName}، معاك كوتش شهاب شعبان بخصوص رسالتك.`
+                        : `Hi ${selected.fullName}, this is Coach Shihab Shaaban regarding your message.`)
+                      return wa ? (
+                        <a className="inline-flex items-center gap-2 rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-text hover:bg-brand-surface-muted" href={wa} target="_blank" rel="noreferrer">
+                          <MessageCircle className="size-4" aria-hidden="true" />
+                          {t('phase2:whatsapp.contact')}
+                        </a>
+                      ) : null
+                    })()}
                     <Button size="sm" variant="secondary" disabled={updating || selected.status === 'Read'} onClick={() => void updateStatus('Read')} leadingIcon={<Eye className="size-4" />}>
                       {t('coach:inbox.markRead')}
                     </Button>

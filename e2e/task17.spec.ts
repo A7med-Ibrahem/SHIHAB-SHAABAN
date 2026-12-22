@@ -6,16 +6,16 @@ function authHeaders(token: string) {
   return { Authorization: `Bearer ${token}` }
 }
 
-function createClientToken(): string {
+function createClientToken(userId: string): string {
   const encode = (value: string) => Buffer.from(value).toString('base64url')
   const now = Math.floor(Date.now() / 1000)
   const header = encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
   const payload = encode(
     JSON.stringify({
-      sub: '11111111-1111-1111-1111-111111111111',
+      sub: userId,
       email: 'client-role-test@example.com',
       'http://schemas.microsoft.com/ws/2008/06/identity/claims/nameidentifier':
-        '11111111-1111-1111-1111-111111111111',
+        userId,
       'http://schemas.microsoft.com/ws/2008/06/identity/claims/name': 'Client Role Test',
       'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': 'Client',
       iss: 'ShihabShaaban.Api',
@@ -110,7 +110,9 @@ test.describe('Task 17 real integration', () => {
     const unauthenticated = await request.get(`${apiBaseUrl}/api/v1/contact-messages`)
     expect(unauthenticated.status()).toBe(401)
 
-    const clientToken = createClientToken()
+    // Use the real seeded client id: API rejects tokens whose subject is not an active DB user.
+    const clientLogin = await apiLoginClient(request)
+    const clientToken = createClientToken(clientLogin.user.id as string)
     const list = await request.get(`${apiBaseUrl}/api/v1/contact-messages`, {
       headers: authHeaders(clientToken),
     })
@@ -121,8 +123,7 @@ test.describe('Task 17 real integration', () => {
     })
     expect(summary.status()).toBe(403)
 
-    // The seeded development client must also be denied by server-side authorization.
-    const clientLogin = await apiLoginClient(request)
+    // The seeded development client's real access token must also be denied by authorization.
     const seededClientList = await request.get(`${apiBaseUrl}/api/v1/contact-messages`, {
       headers: authHeaders(clientLogin.accessToken as string),
     })

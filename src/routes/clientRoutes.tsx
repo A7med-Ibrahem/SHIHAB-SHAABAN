@@ -1,6 +1,7 @@
 ﻿import { Route } from 'react-router-dom'
 import { ClientDashboardPage } from '@/pages/client/ClientDashboardPage'
 import { ClientProfilePage } from '@/pages/client/ClientProfilePage'
+import { ClientSubscriptionPage } from '@/pages/client/ClientSubscriptionPage'
 import { placeholderRoute } from './placeholderRoute'
 import { routePaths } from './routePaths'
 
@@ -28,11 +29,7 @@ export const clientRoutes = [
   placeholderRoute({ key: 'water', path: paths.water, titleKey: 'navigation:water' }),
   placeholderRoute({ key: 'progress', path: paths.progress, titleKey: 'navigation:progress' }),
   placeholderRoute({ key: 'check-ins', path: paths.checkIns, titleKey: 'navigation:checkIns' }),
-  placeholderRoute({
-    key: 'subscription',
-    path: paths.subscription,
-    titleKey: 'navigation:subscription',
-  }),
+  <Route key="subscription" path={paths.subscription} element={<ClientSubscriptionPage />} />,
   <Route key="profile" path={paths.profile} element={<ClientProfilePage />} />,
 ]
 

@@ -17,6 +17,7 @@ import {
 } from '@/features/clients/profileForm'
 import type { ClientProfile, ResetClientPasswordResponse, UpdateClientPayload } from '@/features/clients/types'
 import { routePaths } from '@/routes/routePaths'
+import { ClientSubscriptionSection } from '@/features/subscriptions/ClientSubscriptionSection'
 
 function FormSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -436,14 +437,16 @@ export function CoachClientProfilePage() {
         </CardContent>
       </Card>
 
+      <ClientSubscriptionSection clientId={client.id} clientName={client.fullName} clientPhone={client.whatsappNumber || client.phoneNumber} />
+
       <Card>
         <CardHeader>
           <h2 className="text-h4 text-brand-text">{t('coach:clients.profile.futureTitle')}</h2>
           <p className="mt-1 text-sm text-brand-text-secondary">{t('coach:clients.profile.futureDesc')}</p>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {(['assessments', 'workouts', 'nutrition', 'subscriptions'] as const).map((key) => (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {(['assessments', 'workouts', 'nutrition'] as const).map((key) => (
               <div key={key} className="rounded-xl border border-brand-border-subtle bg-brand-background-elevated p-4">
                 <p className="font-medium text-brand-text">{t(`coach:clients.profile.future.${key}`)}</p>
                 <p className="mt-2 text-sm text-brand-text-muted">{t('coach:clients.profile.futureComingSoon')}</p>

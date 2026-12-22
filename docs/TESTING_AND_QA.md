@@ -1,135 +1,99 @@
 # Testing and QA
 
-## Evidence sources
-- Task reports: `docs/reports/TASK_06A_IMPLEMENTATION_REPORT.md`, `TASK_07_IMPLEMENTATION_REPORT.md`, `TASK_08_IMPLEMENTATION_REPORT.md`, `TASKS_09_12_IMPLEMENTATION_REPORT.md`.
-- Browser QA evidence: `docs/reports/tasks-09-12-evidence/README.md`, `qa-results.json`, `screenshots/`, `qa-harness.cjs`.
-- Backend unit tests: `backend/tests/ShihabShaaban.UnitTests/*`.
-- Playwright E2E: `e2e/task17.spec.ts`, `e2e/phase1.spec.ts` (written, not executed in this environment), `playwright.config.ts`, `test-results/.last-run.json`.
-- Task 17/17.1 verification summary: conversation checkpoint.
+Snapshot: 2026-12-21 (Phase 2 follow-up QA). All commands below were executed locally only. No production database, host, config, or deployment was accessed.
 
-## Automated / command verification (reported)
+## Current verification results
 
-| Area | Command / check | Result | Evidence |
-|---|---|---|---|
-| Frontend TS/build (Task 06A) | `npm run typecheck`, `npm run lint`, `npm run build` | Pass | Task 06A report (2026-11-24) |
-| Frontend TS/build (Task 07) | `npm run typecheck`, `npm run lint`, `npm run build` | Pass | Task 07 report |
-| Frontend TS/build (Task 08) | `npm run typecheck`, `npm run lint`, `npm run build` | Pass; dist confirmed `/about` | Task 08 report |
-| Frontend TS/build (Tasks 09-12) | `npm run typecheck`, `npm run lint`, `npm run build` | Pass | Tasks 09-12 report |
-| Frontend (Task 17/17.1) | `npm run typecheck`, `npm run lint`, `npm run build` | Pass | Task 17/17.1 checkpoint |
-| Backend build (Task 17/17.1) | `dotnet build` | 0 errors, 20 warnings (NuGet advisories) | Checkpoint |
-| Backend unit tests (Task 17.1) | `dotnet test --no-build` | 10/10 pass | Checkpoint; tests exist in code |
-| Playwright E2E (Task 17/17.1) | `npm run test:e2e` / suite result | 6/6 pass | Checkpoint + `test-results/.last-run.json` (`status":"passed"`, 2026-12-14 18:08:58 local artifact) |
-| Smoke/API checks (Task 17) | smoke script/manual checks | 15/15 pass | Checkpoint |
-| npm audit (Task 17) | `npm audit` | 0 vulnerabilities after patching `cross-spawn` and `minimatch` | Checkpoint / README |
+| Area | Command / check | Result |
+|---|---|---|
+| Backend build | `dotnet build backend/ShihabShaaban.slnx -c Release --nologo` | `0 Error(s)`, `20 Warning(s)`; all are existing NuGet advisories |
+| Backend unit tests | `dotnet test backend/ShihabShaaban.slnx -c Release --nologo` | `Passed! - Failed: 0, Passed: 58, Skipped: 0, Total: 58` |
+| Frontend types | `npm run typecheck` | PASS |
+| Frontend lint | `npm run lint` | PASS |
+| Frontend build | `npm run build` | PASS; only the pre-existing chunk-size warning |
+| Phase 2 E2E | `npx playwright test e2e/phase2.spec.ts` | `2 passed` |
+| Phase 1 E2E | `npx playwright test e2e/phase1.spec.ts` | `4 passed` |
+| Task 17 E2E | `npx playwright test e2e/task17.spec.ts` | `6 passed` |
 
-## Unit test inventory (backend)
-Current total after Phase 1: 36 tests. The list below is the historical 10-test inventory recorded before later additions; Phase 1 added `backend/tests/ShihabShaaban.UnitTests/Phase1ServiceTests.cs`.
+Playwright was invoked through the approved local helper `C:\Users\AIA\AppData\Local\Temp\opencode\with-e2e-env.ps1`. The API base was `http://localhost:5180`, and the backend was restarted before each spec to reset the in-memory login limiter. For `task17`, `E2E_JWT_KEY` was set from `backend/src/ShihabShaaban.API/appsettings.Development.json` without printing or committing the value.
 
-### `AuthAndContactTests.cs` (7)
-- `PasswordHasherServiceTests.Hash_And_Verify_RoundTrip`
-- `JwtTokenServiceTests.GenerateAccessToken_Returns_Token_And_Hash_Is_Deterministic`
-- `ContactMessageServiceTests.CreateAsync_Trims_And_Normalizes_And_Sets_New_Status`
-- `ContactMessageServiceTests.UpdateStatusAsync_Rejects_Invalid_Status`
-- `ContactMessageServiceTests.UpdateStatusAsync_Updates_Status_When_Valid`
-- `ContactMessageServiceTests.GetAsync_Filters_By_Status_And_Search`
-- `ContactMessageServiceTests.GetSummaryAsync_Returns_Status_Counts`
+## Backend unit test inventory
 
-### `DevelopmentAccountSeederTests.cs` (3)
-- `SeedAsync_CreatesBothAccounts_WithHashedPasswords_AndMinimalClientProfile`
-- `SeedAsync_IsIdempotent_AndNeverResetsExistingPasswords`
-- `SeedAsync_OutsideDevelopment_CreatesNoAccounts`
+The suite grew from 36 tests at the Phase 1 checkpoint to 58 tests in this follow-up. Phase 2-related coverage includes:
 
-## E2E coverage (`e2e/task17.spec.ts`)
-- Public contact submission appears in coach inbox and status persists after reload.
-- Coach login redirects to protected dashboard.
-- Unauthenticated coach API access returns 401; client-role access (forged JWT + real seeded client token) returns 403 for coach inbox endpoints.
-- Expired access token refreshes once and request retries; invalid refresh token forces logout.
-- Logout revokes session and returns to login.
-- English/RTL labels and responsive layouts (390/768/1024/1440) show no horizontal overflow; mobile nav/desktop aside behavior checked.
+- `Phase2SubscriptionServiceTests.cs` — repaired and extended service rules: overlap, derived expiry, pause/resume, renew, void idempotency, payment on cancelled subscription, plan snapshot, custom price, balance/payment status, and client-view filtering.
+- `Phase2DtoAndCsvTests.cs` — DTO contracts, normalization, and CSV formula-injection neutralization.
+- `Phase2AuthorizationMatrixTests.cs` — reflection-based policy checks for coach/client endpoints.
+- `Phase2IsolationTests.cs` — client data isolation and no-leak assertions.
 
-## Browser QA (Tasks 09–12 evidence)
-Harness: Chrome DevTools Protocol via `docs/reports/tasks-09-12-evidence/qa-harness.cjs` (local harness; not a package dependency).
+Earlier suites (`AuthAndContactTests.cs`, `DevelopmentAccountSeederTests.cs`, `Phase1ServiceTests.cs`, client-management tests, and bootstrap-hardening tests) remain in place.
 
-| Check | Result |
+## E2E coverage
+
+### `e2e/phase2.spec.ts` — 2 passed
+
+- Full local lifecycle: plan create, client create, subscription create/edit/renew/pause/resume/cancel, payment record/void, summary, CSV export, and client view.
+- Authorization matrix and client isolation.
+- Arabic/RTL smoke on coach subscriptions, coach payments, and client subscription. Headings are located with `level: 2` to avoid strict-mode duplicates.
+
+### `e2e/phase1.spec.ts` — 4 passed
+
+Phase 1 client-foundation regression set, executed after a clean backend restart. The earlier note saying this spec was "not run" is now obsolete.
+
+### `e2e/task17.spec.ts` — 6 passed
+
+- Public contact submission appears in the coach inbox and persists.
+- Coach login redirects to the protected dashboard.
+- Unauthenticated coach API access returns `401`; client-role access returns `403`.
+- Expired access token refreshes once; invalid refresh forces logout.
+- Logout revokes the session and returns to login.
+- English/RTL labels and responsive layouts pass.
+
+The handcrafted client token in test D previously used a non-existent subject. Because the API correctly rejects tokens whose subject is not an active DB user, it returned `401` instead of the intended `403`. The test now uses the real seeded client id from the local login response, so it tests authorization rather than user existence. No assertion was weakened or removed.
+
+## Real local HTTP status matrix
+
+| Request | Status |
 |---|---|
-| Viewports | 360x780, 390x844, 768x1024, 1024x900, 1440x900 (touch emulation where noted) |
-| Captures | 58 page captures + preview/language-switch evidence (61 PNG total) |
-| Horizontal overflow | 0 failures |
-| Untranslated key leakage | 0 |
-| Missing title/description/h1 | 0 |
-| Console/uncaught/network/HTTP>=400 errors | 0 |
-| EN LTR / AR RTL document direction | Correct on every checked page |
-| Transformation/testimonial empty states | Present in EN/AR across viewports |
-| Home/About regressions | No overflow/metadata/error findings |
-| Dev preview interactions | Slider drag/keyboard/touch, gallery drag/arrow/touch swipe, consent/draft filtering verified |
-| Language switch (`/pricing`) | EN->AR->EN changed lang/dir/title, persisted `shihab-language=ar`, no reload |
+| Coach endpoint without token | `401` |
+| Coach endpoint with client JWT | `403` |
+| `/api/v1/client/subscription` without token | `401` |
+| `/api/v1/client/subscription` with coach JWT | `403` |
+| `/api/v1/health` | `200` |
+| Client subscription view | No coach notes, no voided payments, no void reasons, no plan catalog |
 
-## Manual/live API checks (Task 17.1 checkpoint)
-- Migrations up to date (no new migration).
-- Seeder run twice: first created dev accounts, second skipped without password reset/duplicates.
-- DB: 3 users total (legacy coach + 2 dev accounts), 1 `ClientProfile` for `client@shihab.local`, 0 `ContactMessages`.
-- Login both accounts: 200.
-- `GET /api/v1/auth/me`: 200 with correct roles.
-- Coach inbox list/summary: 200 for coach, 403 for client.
-- Logout both: 204; refresh after logout: 401.
+## SQL and migration verification
 
-## Known quality gaps / caveats
-- No backend integration-test project; E2E covers selected real flows.
-- No frontend unit/component test framework configured (no Vitest/Jest scripts).
-- Playwright evidence is a local `.last-run.json` artifact; no retained trace/report beyond that file.
-- E2E depends on running backend, LocalDB, dev secrets, and `sqlcmd` teardown availability.
-- Some older task reports (06A/06B/06C/07/05 UI) note manual browser QA not fully executed in that environment; Tasks 09-12 has explicit browser QA evidence.
-- Build warning: main JS chunk ~602 kB minified / ~161 kB gzip (Tasks 09-12 report).
-- Unresolved NuGet advisories remain (not test failures). 
+- `backend/migrations-sql/phase2.sql` is the EF idempotent script and contains one `GO` line.
+- `backend/migrations-sql/phase2_console.sql` contains zero `GO` lines, includes `SET XACT_ABORT ON;`, and uses one transaction with an idempotency guard.
+- LocalDB was upgraded successfully; its migration history includes the Phase 2 migration `20261221080410_Phase2SubscriptionsAndPayments`.
+- No model or migration was changed in this follow-up. The Phase 2 migration belongs to the earlier uncommitted work.
+- `docs/PRODUCTION_MIGRATIONS.md` was cleaned of old hosting identifiers and contains no production credentials.
 
-## Recommended pre-release verification for future tasks
+## Known gaps / caveats
+
+- Production verification is intentionally unverified; no production command was run.
+- NuGet advisories remain (20 build warnings). They are not test failures.
+- `npm run build` still emits the pre-existing chunk-size warning.
+- Vite emits noisy `EBUSY` file-watcher warnings for Visual Studio index files; tests still pass.
+- No frontend unit/component test framework is configured, and there is no separate backend integration-test project beyond unit tests plus Playwright E2E.
+- E2E depends on local API, LocalDB, development secrets, and the temp env helper.
+- The worktree remains dirty/uncommitted; there was no commit or push.
+
+## Local reproduction
+
 ```bash
-# Frontend
 npm run typecheck
 npm run lint
 npm run build
-
-# Backend
-cd backend
-dotnet build
-dotnet test
-
-# E2E (requires backend running on 5180 and E2E_* secrets)
-# from repo root
-npm run test:e2e
+dotnet build backend/ShihabShaaban.slnx -c Release --nologo
+dotnet test backend/ShihabShaaban.slnx -c Release --nologo
 ```
 
-## Client Management Verification Addendum (2026-12-16)
-- Frontend: `npm run typecheck` PASS; `npm run lint` PASS; `npm run build` PASS (pre-existing chunk-size warning).
-- Backend: `dotnet build backend/ShihabShaaban.slnx` PASS (0 errors; existing NuGet advisories only). `dotnet test backend/ShihabShaaban.slnx` PASS (16/16).
-- Local API verification (running backend http://localhost:5180): coach login PASS; client login PASS; client GET /api/v1/coach/clients blocked 403; coach list/create/update/deactivate/reactivate PASS; created client login PASS; deactivated client login blocked 401; duplicate email blocked 409.
-- No new Playwright spec added for client management in this pass.
+```powershell
+& 'C:\Users\AIA\AppData\Local\Temp\opencode\with-e2e-env.ps1' npx playwright test e2e/phase2.spec.ts
+& 'C:\Users\AIA\AppData\Local\Temp\opencode\with-e2e-env.ps1' npx playwright test e2e/phase1.spec.ts
+& 'C:\Users\AIA\AppData\Local\Temp\opencode\with-e2e-env.ps1' npx playwright test e2e/task17.spec.ts
+```
 
-## Phase 1 Client Foundation Verification Addendum (2026-12-20)
-
-| Area | Command / check | Result | Notes |
-|---|---|---|---|
-| Frontend types | `npm run typecheck` | PASS | No errors. |
-| Frontend lint | `npm run lint` | PASS | No errors/warnings after the contact-inbox prefill effect was deferred with `queueMicrotask`. |
-| Frontend production build | `npm run build` | PASS | Only the pre-existing 500 kB chunk-size warning. |
-| Backend build | `dotnet build backend/ShihabShaaban.slnx -c Release --no-restore` | PASS | 0 errors; 8 warnings, all existing NuGet advisories. |
-| Backend unit tests | `dotnet test backend/ShihabShaaban.slnx -c Release --no-restore` | PASS | `Failed: 0, Passed: 36, Skipped: 0, Total: 36`. |
-| Migration script generation | `dotnet ef migrations script --idempotent --project backend/src/ShihabShaaban.Infrastructure --startup-project backend/src/ShihabShaaban.API -o backend/migrations-sql/phase1.sql` | PASS | Generated `backend/migrations-sql/phase1.sql`; reviewed as guarded, idempotent, ADD-only, and secret-free. |
-| Fresh LocalDB migration | Apply idempotent script to a new `ShihabShaabanDb` | PASS | SELECT checks returned `1 10 10 5 1`. |
-| Upgrade with existing data | Apply script to a DB already containing rows | PASS | SELECT checks returned `1 1 1 1 1 5`; existing data preserved. |
-| Idempotency rerun | Re-run the same SQL script | PASS | Clean; no duplicate columns/constraints and no errors. |
-| E2E discovery | `npx playwright test e2e/phase1.spec.ts --list` | PASS | `Total: 2 tests in 1 file`; spec loads/lists tests, but this does **not** imply execution. |
-
-### Phase 1 E2E coverage written (`e2e/phase1.spec.ts`)
-- Client edits all extended profile fields; response never contains `coachNotes`.
-- Authenticated password change: old password becomes 401, new password works, `mustChangePassword` is `false`.
-- Duplicate email create returns a visible 409 validation message in the coach form.
-- Coach reset shows a one-time password, copy writes the same value to clipboard, and the WhatsApp link does not contain the password.
-- Reset sets `mustChangePassword = true` and revokes an existing refresh token.
-- `MustChangePasswordGuard` forces `/change-password` and clears after a successful change.
-- Contact-message conversion only prefills name/email/phone; no account is created.
-
-### Phase 1 E2E execution status
-- **NOT RUN in this environment.** `http://localhost:5180/api/v1/health` was unavailable, and `E2E_API_BASE_URL`, `E2E_COACH_EMAIL`, and `E2E_COACH_PASSWORD` were missing.
-- The spec refuses any non-local `E2E_API_BASE_URL`, so it must never be pointed at the production API.
-- Run it only with the local backend, LocalDB, and development secrets available as described in `backend/README.md`.
+Restart the local backend between specs if login returns `429`; the login limiter is 10 attempts per 10 minutes per IP and resets on process restart.

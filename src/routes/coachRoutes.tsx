@@ -3,6 +3,8 @@ import { CoachOverviewPage } from '@/pages/coach/CoachOverviewPage'
 import { CoachContactInboxPage } from '@/pages/coach/CoachContactInboxPage'
 import { CoachClientsPage } from '@/pages/coach/CoachClientsPage'
 import { CoachClientProfilePage } from '@/pages/coach/CoachClientProfilePage'
+import { CoachSubscriptionsPage } from '@/pages/coach/CoachSubscriptionsPage'
+import { CoachPaymentsPage } from '@/pages/coach/CoachPaymentsPage'
 import { placeholderRoute } from './placeholderRoute'
 import { routePaths } from './routePaths'
 
@@ -47,12 +49,8 @@ export const coachRoutes = [
     path: paths.transformations,
     titleKey: 'navigation:transformations',
   }),
-  placeholderRoute({
-    key: 'subscriptions',
-    path: paths.subscriptions,
-    titleKey: 'navigation:subscriptions',
-  }),
-  placeholderRoute({ key: 'payments', path: paths.payments, titleKey: 'navigation:payments' }),
+  <Route key="subscriptions" path={paths.subscriptions} element={<CoachSubscriptionsPage />} />,
+  <Route key="payments" path={paths.payments} element={<CoachPaymentsPage />} />,
   placeholderRoute({
     key: 'analytics',
     path: paths.analytics,
