@@ -29,6 +29,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IContactMessageService, ContactMessageService>();
         services.AddScoped<IClientManagementService, ClientManagementService>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
+        services.AddScoped<IWorkoutService, WorkoutService>();
 
         return services;
     }

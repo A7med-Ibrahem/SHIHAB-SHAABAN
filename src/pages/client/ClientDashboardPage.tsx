@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import type { Weekday } from '@/features/workouts/types'
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,6 +24,10 @@ import type { ClientDashboardDto } from '@/features/client/types'
 import { routePaths } from '@/routes/routePaths'
 import { getMySubscription } from '@/features/subscriptions/api'
 import type { ClientSubscriptionView } from '@/features/subscriptions/types'
+import { getMyTodayWorkout } from '@/features/workouts/api'
+import type { ClientTodayWorkout } from '@/features/workouts/types'
+
+const EGYPT_WEEKDAYS: Weekday[] = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 function formatDate(value: string | null | undefined, locale: string): string {
   if (!value) return '-'
@@ -36,7 +41,7 @@ function formatToday(locale: string): string {
 }
 
 export function ClientDashboardPage() {
-  const { t, i18n } = useTranslation(['client', 'common', 'phase2'])
+  const { t, i18n } = useTranslation(['client', 'common', 'phase2', 'phase3'])
   const { state } = useAuth()
   const authUser = state.status === 'authenticated' ? state.user : null
 
@@ -46,6 +51,9 @@ export function ClientDashboardPage() {
 
   const [subView, setSubView] = useState<ClientSubscriptionView | null>(null)
   const [subLoading, setSubLoading] = useState(true)
+
+  const [workoutView, setWorkoutView] = useState<ClientTodayWorkout | null>(null)
+  const [workoutLoading, setWorkoutLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -89,6 +97,23 @@ export function ClientDashboardPage() {
         // non-blocking
       } finally {
         if (mounted) setSubLoading(false)
+      }
+    }
+    void run()
+    return () => { mounted = false }
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+    async function run() {
+      setWorkoutLoading(true)
+      try {
+        const result = await getMyTodayWorkout()
+        if (mounted) setWorkoutView(result)
+      } catch {
+        // non-blocking: dashboard stays usable when workout data cannot load
+      } finally {
+        if (mounted) setWorkoutLoading(false)
       }
     }
     void run()
@@ -151,6 +176,17 @@ export function ClientDashboardPage() {
   const statusVariant = (st: string): 'success' | 'warning' | 'error' | 'neutral' => st === 'Active' ? 'success' : st === 'Paused' ? 'warning' : st === 'Expired' ? 'error' : 'neutral'
   const payVariant = (st: string): 'success' | 'warning' | 'error' | 'neutral' => st === 'Paid' ? 'success' : st === 'PartiallyPaid' ? 'warning' : st === 'Unpaid' ? 'error' : 'neutral'
   const fmtMoney = (value: number | null | undefined) => value === null || value === undefined ? '-' : new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 }).format(value)
+
+  const workoutDays = workoutView?.plan?.days ?? []
+  const todayIndex = workoutView ? EGYPT_WEEKDAYS.indexOf(workoutView.weekday) : -1
+  const nextDay = todayIndex < 0 ? null : (() => {
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const weekday = EGYPT_WEEKDAYS[(todayIndex + offset) % 7]
+      const day = workoutDays.find((d) => d.weekday === weekday)
+      if (day) return { weekday, name: day.name }
+    }
+    return null
+  })()
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -274,6 +310,57 @@ export function ClientDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* My workout */}
+      <Card>
+        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-h4 text-brand-text">
+              <Dumbbell aria-hidden="true" className="size-5 text-brand-primary" />
+              {t('phase3:client.dashboard.title')}
+            </h3>
+            {workoutView?.plan?.updatedAtUtc && (
+              <p className="mt-1 text-caption text-brand-text-muted">
+                {t('phase3:client.dashboard.updatedAt', { date: formatDate(workoutView.plan.updatedAtUtc, locale) })}
+              </p>
+            )}
+          </div>
+          <Link
+            to={routePaths.client.workout}
+            className="inline-flex items-center gap-2 self-start rounded-md border border-brand-border px-4 py-2.5 text-label font-medium text-brand-text hover:bg-brand-surface-muted transition-colors"
+          >
+            {t('phase3:client.dashboard.open')}
+            <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {workoutLoading ? (
+            <div className="flex items-center gap-2 text-brand-text-secondary"><Spinner size="sm" /><span>{t('common:loading')}</span></div>
+          ) : !workoutView || !workoutView.hasActivePlan || !workoutView.plan ? (
+            <p className="text-body-small text-brand-text-secondary">{t('phase3:client.dashboard.noPlan')}</p>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-body font-medium text-brand-text break-words">
+                {workoutView.todayDay
+                  ? `${t('phase3:client.dashboard.todayWorkout')}: ${workoutView.todayDay.name}`
+                  : t('phase3:client.dashboard.todayRest')}
+              </p>
+              <div className="flex flex-wrap gap-3 text-caption text-brand-text-secondary">
+                {workoutView.todayDay && (
+                  <span>{t('phase3:common.exerciseCount', { count: workoutView.todayDay.exercises.length })}</span>
+                )}
+                {nextDay && (
+                  <span>
+                    {t('phase3:client.dashboard.nextDay', {
+                      day: `${t(`phase3:weekdays.${nextDay.weekday}`)} - ${nextDay.name}`,
+                    })}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Profile completion */}

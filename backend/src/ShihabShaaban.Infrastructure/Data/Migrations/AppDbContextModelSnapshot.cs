@@ -109,6 +109,190 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsRemoved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Weekday")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "Order");
+
+                    b.ToTable("ClientWorkoutDays", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientWorkoutDays_Weekday", "Weekday IS NULL OR Weekday IN ('Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')");
+                        });
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDayExercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DayId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ExerciseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExerciseName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsRemoved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RemovedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RepsMax")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RepsMin")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RestSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Sets")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupersetGroup")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<int?>("TargetRpe")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tempo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("DayId", "Order");
+
+                    b.ToTable("ClientWorkoutDayExercises", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_DurationSeconds", "DurationSeconds IS NULL OR (DurationSeconds >= 5 AND DurationSeconds <= 3600)");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_RepsMax", "RepsMax IS NULL OR (RepsMax >= 1 AND RepsMax <= 200)");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_RepsMin", "RepsMin IS NULL OR (RepsMin >= 1 AND RepsMin <= 200)");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_RepsOrDuration", "RepsMin IS NOT NULL OR DurationSeconds IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_RepsRange", "(RepsMin IS NULL AND RepsMax IS NULL) OR (RepsMin IS NOT NULL AND (RepsMax IS NULL OR RepsMax >= RepsMin))");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_RestSeconds", "RestSeconds IS NULL OR (RestSeconds >= 0 AND RestSeconds <= 900)");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_Sets", "Sets >= 1 AND Sets <= 20");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutDayExercises_TargetRpe", "TargetRpe IS NULL OR (TargetRpe >= 1 AND TargetRpe <= 10)");
+                        });
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CoachNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("SourceTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ClientWorkoutPlans_ClientUserId_Active")
+                        .HasFilter("[Status] = 'Active'");
+
+                    b.HasIndex("SourceTemplateId");
+
+                    b.HasIndex("ClientUserId", "Status");
+
+                    b.ToTable("ClientWorkoutPlans", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientWorkoutPlans_EndDate", "EndDate IS NULL OR EndDate >= StartDate");
+
+                            t.HasCheckConstraint("CK_ClientWorkoutPlans_Status", "Status IN ('Active', 'Completed', 'Archived')");
+                        });
+                });
+
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.ContactMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -157,6 +341,60 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("ContactMessages", (string)null);
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.Exercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Equipment")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Instructions")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MuscleGroup")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("MuscleGroup");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Exercises_Name_Active")
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("Exercises", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Exercises_MuscleGroup", "MuscleGroup IN ('Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Quadriceps', 'Hamstrings', 'Glutes', 'Calves', 'Core', 'FullBody', 'Cardio', 'Other')");
+                        });
                 });
 
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.Payment", b =>
@@ -425,6 +663,249 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ClientNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("ClientUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DayId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("SessionDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayId");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("ClientUserId", "SessionDate");
+
+                    b.HasIndex("ClientUserId", "DayId", "SessionDate")
+                        .IsUnique();
+
+                    b.ToTable("WorkoutSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkoutSessions_Status", "Status IN ('InProgress', 'Completed')");
+                        });
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutSetLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DayExerciseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Reps")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Rpe")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SetNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasColumnType("decimal(6,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayExerciseId");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("SessionId", "DayExerciseId", "SetNumber")
+                        .IsUnique();
+
+                    b.ToTable("WorkoutSetLogs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkoutSetLogs_DurationSeconds", "DurationSeconds IS NULL OR (DurationSeconds >= 5 AND DurationSeconds <= 3600)");
+
+                            t.HasCheckConstraint("CK_WorkoutSetLogs_Reps", "Reps IS NULL OR (Reps >= 0 AND Reps <= 500)");
+
+                            t.HasCheckConstraint("CK_WorkoutSetLogs_Rpe", "Rpe IS NULL OR (Rpe >= 1 AND Rpe <= 10)");
+
+                            t.HasCheckConstraint("CK_WorkoutSetLogs_SetNumber", "SetNumber >= 1 AND SetNumber <= 30");
+
+                            t.HasCheckConstraint("CK_WorkoutSetLogs_WeightKg", "WeightKg IS NULL OR (WeightKg >= 0 AND WeightKg <= 1000)");
+                        });
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("WorkoutTemplates", (string)null);
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplateDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TemplateId", "Order");
+
+                    b.ToTable("WorkoutTemplateDays", (string)null);
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplateDayExercise", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DayId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ExerciseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExerciseName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RepsMax")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RepsMin")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RestSeconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Sets")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SupersetGroup")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<int?>("TargetRpe")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tempo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("DayId", "Order");
+
+                    b.ToTable("WorkoutTemplateDayExercises", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_DurationSeconds", "DurationSeconds IS NULL OR (DurationSeconds >= 5 AND DurationSeconds <= 3600)");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_RepsMax", "RepsMax IS NULL OR (RepsMax >= 1 AND RepsMax <= 200)");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_RepsMin", "RepsMin IS NULL OR (RepsMin >= 1 AND RepsMin <= 200)");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_RepsOrDuration", "RepsMin IS NOT NULL OR DurationSeconds IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_RepsRange", "(RepsMin IS NULL AND RepsMax IS NULL) OR (RepsMin IS NOT NULL AND (RepsMax IS NULL OR RepsMax >= RepsMin))");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_RestSeconds", "RestSeconds IS NULL OR (RestSeconds >= 0 AND RestSeconds <= 900)");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_Sets", "Sets >= 1 AND Sets <= 20");
+
+                            t.HasCheckConstraint("CK_WorkoutTemplateDayExercises_TargetRpe", "TargetRpe IS NULL OR (TargetRpe >= 1 AND TargetRpe <= 10)");
+                        });
+                });
+
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientProfile", b =>
                 {
                     b.HasOne("ShihabShaaban.Domain.Entities.User", "User")
@@ -434,6 +915,53 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDay", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.ClientWorkoutPlan", "Plan")
+                        .WithMany("Days")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDayExercise", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.ClientWorkoutDay", "Day")
+                        .WithMany("Exercises")
+                        .HasForeignKey("DayId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Day");
+
+                    b.Navigation("Exercise");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutPlan", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.User", "ClientUser")
+                        .WithMany()
+                        .HasForeignKey("ClientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.WorkoutTemplate", "SourceTemplate")
+                        .WithMany()
+                        .HasForeignKey("SourceTemplateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ClientUser");
+
+                    b.Navigation("SourceTemplate");
                 });
 
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.Payment", b =>
@@ -484,6 +1012,100 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.Navigation("Plan");
                 });
 
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.User", "ClientUser")
+                        .WithMany()
+                        .HasForeignKey("ClientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.ClientWorkoutDay", "Day")
+                        .WithMany("Sessions")
+                        .HasForeignKey("DayId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.ClientWorkoutPlan", "Plan")
+                        .WithMany("Sessions")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ClientUser");
+
+                    b.Navigation("Day");
+
+                    b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutSetLog", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.ClientWorkoutDayExercise", "DayExercise")
+                        .WithMany("SetLogs")
+                        .HasForeignKey("DayExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.WorkoutSession", "Session")
+                        .WithMany("SetLogs")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DayExercise");
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplateDay", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.WorkoutTemplate", "Template")
+                        .WithMany("Days")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Template");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplateDayExercise", b =>
+                {
+                    b.HasOne("ShihabShaaban.Domain.Entities.WorkoutTemplateDay", "Day")
+                        .WithMany("Exercises")
+                        .HasForeignKey("DayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShihabShaaban.Domain.Entities.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Day");
+
+                    b.Navigation("Exercise");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDay", b =>
+                {
+                    b.Navigation("Exercises");
+
+                    b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutDayExercise", b =>
+                {
+                    b.Navigation("SetLogs");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.ClientWorkoutPlan", b =>
+                {
+                    b.Navigation("Days");
+
+                    b.Navigation("Sessions");
+                });
+
             modelBuilder.Entity("ShihabShaaban.Domain.Entities.Subscription", b =>
                 {
                     b.Navigation("Payments");
@@ -499,6 +1121,21 @@ namespace ShihabShaaban.Infrastructure.Data.Migrations
                     b.Navigation("ClientProfile");
 
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutSession", b =>
+                {
+                    b.Navigation("SetLogs");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplate", b =>
+                {
+                    b.Navigation("Days");
+                });
+
+            modelBuilder.Entity("ShihabShaaban.Domain.Entities.WorkoutTemplateDay", b =>
+                {
+                    b.Navigation("Exercises");
                 });
 #pragma warning restore 612, 618
         }

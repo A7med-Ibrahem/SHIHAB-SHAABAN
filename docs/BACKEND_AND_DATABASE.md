@@ -1,7 +1,7 @@
-﻿# Backend and Database
+# Backend and Database
 
 ## Status
-Backend foundation is **implemented**. Domain business modules beyond auth/contact/client-profile seed are **not implemented**.
+Backend foundation is **implemented**. Auth, contact, client management/dashboard, client foundation (Phase 1), subscriptions/manual payments (Phase 2), and internal workout library/templates/plans/logs (Phase 3, M1–M5) are implemented and locally verified. The Starter Library (S1–S4) uses the existing coach exercise/template APIs with an explicit coach-triggered import; no backend or schema change was needed. Nutrition, progress check-in/water, file upload/storage, and public registration are **not implemented**.
 
 ## Backend projects
 | Project | Path | Responsibility |
@@ -12,7 +12,7 @@ Backend foundation is **implemented**. Domain business modules beyond auth/conta
 | Infrastructure | `backend/src/ShihabShaaban.Infrastructure` | EF Core, SQL Server, auth/services/seeder/DI |
 | Unit tests | `backend/tests/ShihabShaaban.UnitTests` | xUnit tests |
 
-## API endpoints (actual)
+## API endpoints (base; see Phase 1/2/3 addenda below for later endpoints)
 | Method | Route | Auth | Rate limit | Purpose |
 |---|---|---|---|---|
 | GET | `/api/v1/health` | Anonymous | None | Health check (`status`, `timestampUtc`, `version`, `buildTimeUtc`) 
@@ -22,9 +22,10 @@ Backend foundation is **implemented**. Domain business modules beyond auth/conta
 | GET | `/api/v1/contact-messages/summary` | `CoachOnly` | None | Status counts |
 | GET | `/api/v1/contact-messages/{id}` | `CoachOnly` | None | Message detail |
 | PATCH | `/api/v1/contact-messages/{id}/status` | `CoachOnly` | None | Update message status |
-| POST | `/api/v1/auth/login` | Anonymous | `auth-login` 10/10min/IP | Login, returns access+refresh tokens |
-| POST | `/api/v1/auth/refresh` | Anonymous | None | Refresh token rotation |
-| POST | `/api/v1/auth/logout` | Anonymous | None | Revoke refresh token (idempotent 204) |
+| POST | `/api/v1/auth/login` | Anonymous | `auth-login` 10/10min/IP (200 in Development for repeated E2E runs) | Login, returns access+refresh tokens |
+| POST | `/api/v1/auth/refresh` | Anonymous | `auth-refresh` 30/10min/IP (600 in Development) | Refresh token rotation |
+| POST | `/api/v1/auth/logout` | Anonymous | `auth-logout` 30/10min/IP | Revoke refresh token (idempotent 204) |
+| POST | `/api/v1/auth/change-password` | Authenticated | `auth-change-password` 10/10min/IP | Change own password, clears `MustChangePassword` (204) |
 | GET | `/api/v1/auth/me` | Authenticated | None | Current user profile |
 
 ## Request/response contracts (key)
@@ -88,19 +89,17 @@ Backend foundation is **implemented**. Domain business modules beyond auth/conta
   - Idempotent by normalized email.
 
 ## Not implemented (future backend)
-- Client management endpoints/CRUD.
-- Workout entities/endpoints.
 - Nutrition entities/endpoints.
-- Progress tracking/check-in/water endpoints.
+- Progress tracking/check-in/water endpoints (workout set-log progress exists; general check-in/water does not).
 - File upload/storage endpoints.
-- Subscriptions/payments backend.
 - Public registration endpoint (intentionally absent).
+- Phase 3 frontend/UI is implemented (`docs/ROUTES_AND_PAGES.md`); only the items above remain unimplemented.
 
 ## Security/caveats
 - No secrets/password hashes exposed by DTO responses.
 - Login generic error prevents user enumeration.
-- Refresh tokens in JSON body (not HttpOnly cookie) â€” SPA tradeoff.
-- No refresh/logout rate limit; login and contact-submit are rate-limited.
+- Refresh tokens in JSON body (not HttpOnly cookie) — SPA tradeoff.
+- Fixed-window in-memory rate limiters partition by `Connection.RemoteIpAddress` (all localhost E2E runs share one partition). `auth-login` and `auth-refresh` have Development-only headroom; Production keeps strict 10 and 30 attempts per 10 minutes. See `docs/TESTING_AND_QA.md` for the proven root cause of the browser login flake.
 - `DevelopmentAccounts` must come from user-secrets/env vars, never committed real passwords.
 - NuGet advisories observed: `Microsoft.Extensions.Identity.Core` / transitive `System.Security.Cryptography.Pkcs` (review before production). 
 
@@ -138,7 +137,25 @@ dotnet run --project src/ShihabShaaban.API --launch-profile http
 - Added `GET /api/v1/client/dashboard` (`ClientOnly`) in `ClientDashboardController.cs`; client identity is read from JWT claims (`ClaimTypes.NameIdentifier`/`sub`), never from a client-supplied ID.
 - DTOs: `ClientDashboardDto`, `ClientDashboardProfileDto`, `ClientProfileCompletionDto`, `ClientProfileCompletionItemDto` in `Application/DTOs/Clients/ClientDashboardDtos.cs`.
 - Service: `IClientManagementService.GetDashboardAsync(Guid clientUserId, CancellationToken)` implemented in `ClientManagementService.cs`; reuses `User` + `ClientProfile` with `AsNoTracking`/`Include`. No schema/migration changes.
-- Profile completion rule (explicit): 5 fields â€” full name, email, phone number, date of birth, gender. Percentage = completed / 5; core identity fields are full name + email. Optional/private coach notes are excluded.
+- Profile completion rule (explicit): 5 fields — full name, email, phone number, date of birth, gender. Percentage = completed / 5; core identity fields are full name + email. Optional/private coach notes are excluded.
 - Workout/nutrition/progress systems do not exist yet; dashboard response intentionally has no invented values. Frontend shows honest empty states and keeps sections ready for future tasks.
 - Authorization verified live: Client -> `/api/v1/coach/clients` = 403; Coach -> `/api/v1/client/dashboard` = 403; unauthenticated -> `/api/v1/client/dashboard` = 401; Client -> own dashboard = 200.
+
+## Phase 2 Addendum — Subscriptions & Manual Payments (2026-12-21)
+- Migration: `20261221080410_Phase2SubscriptionsAndPayments` (additive; 3 tables: `SubscriptionPlans`, `Subscriptions`, `Payments`).
+- SQL: `backend/migrations-sql/phase2.sql` (EF idempotent) and `phase2_console.sql` (single transaction, `SET XACT_ABORT ON;`, no `GO`).
+- Entities/services: `SubscriptionPlan`, `Subscription`, `Payment`, `IEgyptClock`/`EgyptClock`, `ISubscriptionService`/`SubscriptionService`.
+- Coach endpoints (`CoachOnly`) cover plans, client subscriptions, payments, summary, CSV export; client endpoint `GET /api/v1/client/subscription` (`ClientOnly`) hides coach notes, cancelled payments, cancellation reasons, and plan catalog.
+- Rules: no overlapping active/paused subscriptions, derived expiration, pause extension on resume, idempotent payment cancellation, CSV formula-injection protection, EGP only, no payment gateway.
+- Report: `docs/reports/PHASE2_SUBSCRIPTIONS_PAYMENTS_REPORT.md`.
+
+## Phase 3 Addendum — Workout Library / Templates / Plans / Logs (2026-12-22, backend + UI + M5)
+- Migration: `20261222070159_Phase3WorkoutLibraryAndPlans` (additive on top of Phase 2; no other Phase 3 migration name is approved for deployment). SQL: `backend/migrations-sql/phase3.sql` (EF idempotent) and `phase3_console.sql` (`GO=0`, `SET XACT_ABORT ON;`, 1 transaction, 3 `ON DELETE CASCADE`, 10 `ON DELETE NO ACTION`).
+- New entities: `Exercise`, `WorkoutTemplate`, `WorkoutTemplateDay`, `WorkoutTemplateDayExercise`, `ClientWorkoutPlan`, `ClientWorkoutDay`, `ClientWorkoutDayExercise`, `WorkoutSession`, `WorkoutSetLog`.
+- Soft-removal: `ClientWorkoutDay` and `ClientWorkoutDayExercise` carry `IsRemoved`/`RemovedAtUtc`. Rows referenced by training history/logs are soft-removed; history-free rows are hard-deleted. Active-plan/copy/today views hide `IsRemoved` rows.
+- FK delete behavior (verified from `sys.foreign_keys` on LocalDB): `CASCADE` only on `WorkoutTemplateDays -> WorkoutTemplates`, `WorkoutTemplateDayExercises -> WorkoutTemplateDays`, `WorkoutSetLogs -> WorkoutSessions`; all other Phase 3 FKs are `NO_ACTION` (including `ClientWorkoutDays -> ClientWorkoutPlans` and `ClientWorkoutDayExercises -> ClientWorkoutDays`).
+- Rules: log edits blocked on archived plans/removed days; completed-session edits allowed only on the same Egypt day; one session per client/day/date; unique filtered index for one active plan per client; template edits applied in-place inside a transaction; bulk exercise add skips whitespace/duplicates and caps 100 non-empty submitted names.
+- Endpoints: 28 internal endpoints, all protected by `CoachOnly` (20) or `ClientOnly` (8); no public/anonymous endpoint exposes exercises, templates, plans, sessions, or logs. Live 28/28 matrix: anonymous `401`, wrong role `403`, correct role `200`/`201`.
+- Tests: `Phase3WorkoutRulesTests`, `Phase3WorkoutServiceTests` (12), `Phase3DtoContractTests`, `Phase3AuthorizationMatrixTests`, `Phase3SqlConstraintTests` (real LocalDB filtered unique index); full suite 146/146 PASS.
+- UI/i18n, E2E, route-level code splitting, login-flake root cause, and Starter Library are documented in `docs/reports/PHASE3_WORKOUTS_REPORT.md`, `docs/TESTING_AND_QA.md`, and `docs/STARTER_LIBRARY.md`; deployment steps: `docs/PRODUCTION_MIGRATIONS.md`. Production untouched.
 

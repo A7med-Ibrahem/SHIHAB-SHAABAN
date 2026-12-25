@@ -12,22 +12,21 @@
 - **Business model:** Coach-managed clients. Payments handled via WhatsApp. No payment gateway. No public fitness calculators (calculators, if added, belong to private portal). No public client registration.
 - **Content policy:** No fake client photos, no placeholder client images presented as real clients, no fabricated testimonials/results/prices. Real clients and before/after photos will be added by coach later.
 
-## Current implementation status (evidence-based)
-- **Frontend:** Implemented (React 19 + TypeScript + Vite + Tailwind 4 + React Router 7 + i18next). Public website, login, coach shell, client shell, and dev-only preview routes exist. Most coach/client feature pages are honest placeholders.
-- **Backend:** Implemented foundation (ASP.NET Core .NET 10 Web API + EF Core + SQL Server/LocalDB + JWT). Real endpoints exist for health, public contact submission, coach-only contact inbox/summary/status, and auth (`login/refresh/logout/me`).
-- **Database:** Initial EF migration exists (`20261214140425_InitialCreate`) for `Users`, `ClientProfiles`, `ContactMessages`, `RefreshTokens`.
-- **Implemented real flows:** Public contact form -> API -> SQL -> Coach inbox UI; coach login/session restore/refresh/logout; coach contact status updates.
-- **Not implemented:** Public registration, client management CRUD, workouts, nutrition, progress tracking, file uploads, payments, calculators, coach/client business modules beyond shell/contact inbox, HttpOnly refresh-cookie auth migration.
+## Current implementation status (evidence-based, 2026-12-24)
+- **Frontend:** Implemented (React 19 + TypeScript + Vite + Tailwind 4 + React Router 7 + i18next). Public website, login, coach shell, client shell, dev-only preview routes, and full coach/client feature areas for client management, subscriptions/manual payments (Phase 2), and workouts (Phase 3). Coach/client area pages use `React.lazy` + accessible `Suspense` fallback; public pages are unchanged. Several remaining coach/client routes are intentional honest placeholders.
+- **Backend:** Implemented (ASP.NET Core .NET 10 Web API + EF Core + SQL Server/LocalDB + JWT + role policies + rate limiting + Swagger). Real endpoints for health, public contact, auth, coach client management/profile/reset, Phase 1 client foundation, Phase 2 subscriptions/payments/CSV, and Phase 3 28 protected workout endpoints.
+- **Database:** Additive migrations `20261214140425_InitialCreate`, `20261220115711_Phase1ClientProfileAndPasswordPolicy`, `20261221080410_Phase2SubscriptionsAndPayments`, `20261222070159_Phase3WorkoutLibraryAndPlans` (Phase 3 SQL: `backend/migrations-sql/phase3_console.sql`). Phase 3 protects training history with soft-removal (`IsRemoved`/`RemovedAtUtc`) and 3 CASCADE / 10 NO ACTION FKs.
+- **Implemented real flows:** Public contact -> coach inbox; coach login/session/refresh/logout; coach-managed client CRUD + forced password change; EGP subscriptions/manual payments; internal exercise library + templates + client plans + session/set logging + progression charts; Starter Library explicit coach import (37 real exercises, 2 PPL templates, 37 oembed-verified YouTube links, lazy `ppl.json`).
+- **Not implemented:** Public registration, payment gateway, nutrition management, general progress check-ins/measurements/water backend, file uploads, public calculators, HttpOnly refresh-cookie auth migration.
 
 ## Last completed task
-- **Task 17 — COMPLETED & VERIFIED (with documented caveats):** Real coach dashboard/contact inbox integration + auth hardening.
-- **Task 17.1 — COMPLETED & VERIFIED:** Development-only idempotent seeded `Coach` and `Client` test accounts (`coach@shihab.local`, `client@shihab.local`) with env/User Secrets passwords, existing roles/password hasher, and minimal `ClientProfile` creation.
-- **Evidence:** conversation checkpoint (Task 17/17.1 verification), `README.md`, `backend/README.md`, `e2e/task17.spec.ts`, `test-results/.last-run.json` (passed, 2026-12-14 18:08:58 local artifact), backend/frontend code.
+- **Phase 3 M5 + Starter Library S1–S5 — COMPLETED & LOCALLY VERIFIED (uncommitted):** root-cause fix for the browser login flake (Development-only rate-limiter headroom; Production strict), `e2e/phase3.spec.ts` (4/4), all four Playwright specs (16/16), route-level code splitting (main chunk 1,014.73 kB -> 640.71 kB), `validate:starter-pack` (37/37 verified links), `docs/STARTER_LIBRARY.md`, verified API routes in docs, production-readiness checks, and 146/146 backend unit tests.
+- **Evidence:** `docs/reports/PHASE3_WORKOUTS_REPORT.md`, `docs/TESTING_AND_QA.md`, `docs/STARTER_LIBRARY.md`, `docs/CURRENT_PROJECT_STATUS.md`.
 
-## Next recommended task (documentation-inferred; confirm before implementation)
-1. **Stabilize backend dependency advisories** (review/update `Microsoft.Extensions.Identity.Core` / transitive `System.Security.Cryptography.Pkcs` per backend README) — only with compatible verified fixes.
-2. **Define/confirm original Task 18 roadmap item** (no Task 18-26 roadmap file found in workspace). Likely next product area based on current gaps: coach-managed client accounts/profile CRUD (backend + coach UI), respecting no-public-registration and ownership rules.
-3. Do not start Task 18 implementation without an explicit task scope.
+## Next recommended task (confirm before implementation)
+1. **Stabilize backend dependency advisories** (`Microsoft.Extensions.Identity.Core` / transitive `System.Security.Cryptography.Pkcs` per backend README) — only with compatible verified fixes.
+2. **Safe deployment** following `docs/PRODUCTION_MIGRATIONS.md` (database first, backend second, frontend last), then coach-reviewed Starter Library import following `docs/STARTER_LIBRARY.md`.
+3. Do not commit/push or start new feature scope without explicit instruction.
 
 ## Critical warnings / constraints
 - Read docs before changing code. Inspect existing implementation first.
@@ -37,7 +36,7 @@
 - Keep brand identity: dark premium performance (`#101010`, `#2A2A2A`, `#D62828`, `#F5F5F5`, Montserrat/Cairo).
 - Frontend auth currently uses `localStorage` access/refresh tokens with single-flight refresh and 401-only retry; this is an intentional documented tradeoff. Do not migrate to HttpOnly cookies without coordinated backend/frontend CORS+CSRF+same-site+HTTPS work.
 - `DevelopmentAccountSeeder` is Development-only, idempotent, and never resets existing passwords. Dev credentials must come from User Secrets/env vars.
-- No `.git` repo detected at workspace root during this audit; task history before Task 05 reports is reconstructed from code/docs evidence.
+- Git repo exists at workspace root (`main`); Phase 1–3 + Starter Library work is uncommitted/unpushed by design. Task history before Task 05 reports is reconstructed from code/docs evidence.
 
 ## Documentation map
 - [Project overview](docs/PROJECT_OVERVIEW.md)
@@ -52,7 +51,10 @@
 - [Current project status](docs/CURRENT_PROJECT_STATUS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Backend and database](docs/BACKEND_AND_DATABASE.md)
+- [Production migrations](docs/PRODUCTION_MIGRATIONS.md)
 - [Testing and QA](docs/TESTING_AND_QA.md)
+- [Starter Library](docs/STARTER_LIBRARY.md)
+- [Phase 3 report](docs/reports/PHASE3_WORKOUTS_REPORT.md)
 - [AI development rules](docs/AI_DEVELOPMENT_RULES.md)
 
 ## Existing reference docs (pre-existing, preserved)

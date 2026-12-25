@@ -176,7 +176,9 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
+                // Development-only headroom for repeated local E2E logins from one loopback IP.
+                // Production keeps the strict 10 attempts / 10 minutes limit.
+                PermitLimit = builder.Environment.IsDevelopment() ? 200 : 10,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst
@@ -186,7 +188,9 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 30,
+                // Same shared-loopback-IP issue as auth-login during repeated local E2E runs.
+                // Production keeps the strict 30 refreshes / 10 minutes limit.
+                PermitLimit = builder.Environment.IsDevelopment() ? 600 : 30,
                 Window = TimeSpan.FromMinutes(10),
                 QueueLimit = 0,
                 QueueProcessingOrder = QueueProcessingOrder.OldestFirst

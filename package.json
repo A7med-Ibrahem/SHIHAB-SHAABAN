@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
+    "validate:starter-pack": "node scripts/validate-starter-pack.mjs",
     "lint:fix": "eslint . --fix",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium"

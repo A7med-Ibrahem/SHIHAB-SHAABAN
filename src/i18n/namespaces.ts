@@ -12,6 +12,7 @@ export const namespaces = [
   'client',
   'pages',
   'phase2',
+  'phase3',
 ] as const
 
 export type TranslationNamespace = (typeof namespaces)[number]

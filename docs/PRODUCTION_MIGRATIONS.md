@@ -210,87 +210,100 @@ dotnet ef migrations script --idempotent --project backend/src/ShihabShaaban.Inf
 
 ما فيش أوامر `dotnet ef database update` للإنتاج. ما فيش تغيير في إعدادات الإنتاج. ما فيش رفع لأي secret.
 
+---
+
+## Phase 2: الاشتراكات والمدفوعات اليدوية (SQL جاهز للـ console)
+
+### الـ migration
+- `20261221080410_Phase2SubscriptionsAndPayments`
+
+### ملفات SQL
+- `backend/migrations-sql/phase2.sql` (EF idempotent للمرحلة الثانية فقط)
+- `backend/migrations-sql/phase2_console.sql` (Console/SSMS: مفيهوش `GO`، بيبدأ بـ `SET XACT_ABORT ON;`، معاملة واحدة، وحماية idempotency)
+
+### اللي بيعمله السكربت
+- Additive فقط: 3 جداول جديدة (`SubscriptionPlans`, `Subscriptions`, `Payments`) + فهارس وقيود + صف في `__EFMigrationsHistory`.
+- ما بيعدّلش ولا بيحذف بيانات العملاء الحالية.
+- مفيش أي ربط ببوابة دفع؛ التسجيل يدوي بس بالجنيه المصري.
+
+### خطوات النشر على الإنتاج
+1. **Backup كامل أولًا**: Full Backup من قاعدة الإنتاج وسمّيه `PrePhase2_YYYYMMDD.bak`، وخد نسخة منه في مكان آمن.
+2. **تأكد إن Phase 1 مطبّقة**:
+   - `SELECT MigrationId FROM dbo.__EFMigrationsHistory ORDER BY MigrationId;`
+   - المطلوب وجود `20261220115711_Phase1ClientProfileAndPasswordPolicy`.
+3. **خد نسخةside backup لجداول المستخدمين** (احتياطي إضافي):
+   - `SELECT * INTO dbo.Users_backup_20261221 FROM dbo.Users;`
+   - `SELECT * INTO dbo.ClientProfiles_backup_20261221 FROM dbo.ClientProfiles;`
+   - `SELECT COUNT(*) AS UsersCount FROM dbo.Users;` وقارنها بـ `SELECT COUNT(*) AS UsersBackupCount FROM dbo.Users_backup_20261221;`
+   - `SELECT COUNT(*) AS ProfilesCount FROM dbo.ClientProfiles;` وقارنها بـ `SELECT COUNT(*) AS ProfilesBackupCount FROM dbo.ClientProfiles_backup_20261221;`
+4. **شغّل SQL**: افتح `backend/migrations-sql/phase2_console.sql` في SSMS/Console على قاعدة الإنتاج وشغّله. لو اتشغّل أكتر من مرة ما يكررش التغييرات.
+5. **افحص النتيجة**:
+   - `SELECT MigrationId FROM dbo.__EFMigrationsHistory WHERE MigrationId = '20261221080410_Phase2SubscriptionsAndPayments';` (صف واحد)
+   - `SELECT name FROM sys.tables WHERE name IN ('SubscriptionPlans','Subscriptions','Payments') ORDER BY name;` (3 جداول)
+   - `SELECT COUNT(*) FROM dbo.Users;` و`SELECT COUNT(*) FROM dbo.ClientProfiles;` (نفس الأعداد قبل الترقية)
+6. **انشر الباك إند**: Stop التطبيق من MonsterASP → انشر Publish الجديد (**ما تلمسش** `appsettings.Production.json`) → تأكد `Database:AutoMigrateOnStartup=false` → Start.
+7. **Smoke test**: `/api/v1/health`، `/api/v1/health/db`، Login مدرب/عميل، نموذج التواصل، والتأكد إن endpoint الاشتراكات ما تفتحش بدون login.
+8. **انشر الفرونت إند آخر حاجة** بعد نجاح فحوصات الباك إند.
+
+### ترتيب النشر
+1. SQL أولًا، 2. Backend، 3. Frontend.
+
+### الرجوع للوراء (Rollback)
+- وقّف التطبيق، خد Full Backup جديد، استعد نسخة `PrePhase2_YYYYMMDD.bak`، أعد نشر Publish القديم، ثم افحص health/login/contact. ما ترجّعش بيانات العملاء من الـ side backup إلا بعد تأكيد سبب المشكلة.
+
+### ملاحظة
+- ما تعملش سكربت إنتاج مخصّص (زي `phase2_prod.sql`) ولا ترفعه؛ أي ملف يحمل أسماء أو إعدادات إنتاج يفضل git-ignored وممنوع الـ commit.
+
 
 ---
 
-## Phase 2: ?????????? ???????? ?????????? ??????? (SQL ???? ??? console)
+## Phase 3: مكتبة التمارين والقوالب وخطط العملاء والجلسات (2026-12-22)
 
-### ??? ??????????
-- `20261221080410_Phase2SubscriptionsAndPayments`
+### الـ migration
+- `20261222070159_Phase3WorkoutLibraryAndPlans` (الاسم المعتمد الوحيد للنشر، additive فوق Phase 1 وPhase 2)
 
-### ??????? ???????
-- `backend/migrations-sql/phase2.sql` (?????? EF idempotent ??? ?? Phase 2)
-- `backend/migrations-sql/phase2_console.sql` (???? console: ???? GO? ???? ?? `SET XACT_ABORT ON;`? ??? Transaction? ???? ?? ????? ?????)
+### ملفات SQL
+- `backend/migrations-sql/phase3.sql` (EF idempotent للمرحلة الثالثة فقط)
+- `backend/migrations-sql/phase3_console.sql` (Console/SSMS: مفيهوش `GO`، بيبدأ بـ `SET XACT_ABORT ON;`، معاملة واحدة، وحماية idempotency)
 
-### ??????? ???? ??? ?? ?????
-- ?? ????? additive ??: ????? 3 ????? ????? (`SubscriptionPlans`, `Subscriptions`, `Payments`) + Indexes/Constraints + ??? ?? `__EFMigrationsHistory`.
-- ???? ????? ??? ????? ????? ????? ??? ????.
-- ???? ????? ????? ???? ????? payment gateway. ????? ?????? ???? ?????? ??? ????????.
-- ?????? ?? ???? ??? production ??? ???????? ??. ??? ?? ????? ???.
+### اللي بيعمله السكربت
+- Additive فقط: 9 جداول جديدة (`Exercises`, `WorkoutTemplates`, `WorkoutTemplateDays`, `WorkoutTemplateDayExercises`, `ClientWorkoutPlans`, `ClientWorkoutDays`, `ClientWorkoutDayExercises`, `WorkoutSessions`, `WorkoutSetLogs`) + عمودا `IsRemoved`/`RemovedAtUtc` على جدولي أيام الخطة وتمارينها + فهارس وقيود + صف في `__EFMigrationsHistory`.
+- ما بيضيفش أي تمارين أو قوالب أو خطط افتراضية؛ الجداول الجديدة فاضية بعد الترقية.
+- حماية تاريخ التدريب: `ON DELETE CASCADE = 3` فقط (أبناء القالب + `WorkoutSetLogs -> WorkoutSessions`)، وكل الـ FK التانية `NO ACTION`؛ صفوف الأيام/التمارين اللي ليها تاريخ بتتشال ناعمًا (`IsRemoved`) بدل الحذف.
+- كل الـ 28 endpoint داخلية ومحمية بـ `CoachOnly` أو `ClientOnly`؛ مفيش أي endpoint عام يعرض بيانات التدريب.
+- **ما تفتحش ولا تقرأ ولا تنسخ** `appsettings.Production.json`.
 
-### ???? ?? ???????? (Production)
+### خطوات النشر على الإنتاج (بالترتيب الآمن: قاعدة البيانات → الباك إند → الفرونت إند)
 
-1. **Backup ?????? ?????**
-   - ?? the production database host panel ?? SSMS ?? Full Backup ?????? `the production database`.
-   - ???? ?????? ??? ???? ??? ??????? (????: `PrePhase2_YYYYMMDD.bak`).
-   - ?????? ?? ??? backup ????.
-
-2. **???? ?? Phase 1 ??????**
-   - ????:
+1. **Backup كامل + نسخة صغيرة SELECT INTO أولًا**:
+   - Full Backup من قاعدة الإنتاج وسمّيه `PrePhase3_YYYYMMDD.bak`، وخد نسخة في مكان آمن.
+   - نسخةside backup سريعة لجداول المستخدمين والملفات الشخصية (موصى بيها):
+     - `SELECT * INTO dbo.Users_backup_20261222 FROM dbo.Users;`
+     - `SELECT * INTO dbo.ClientProfiles_backup_20261222 FROM dbo.ClientProfiles;`
+   - **فحص العدد** (لازم الأعداد تتطابق قبل أي حاجة تانية):
+     - `SELECT COUNT(*) AS UsersCount FROM dbo.Users;` وقارن بـ `SELECT COUNT(*) AS UsersBackupCount FROM dbo.Users_backup_20261222;`
+     - `SELECT COUNT(*) AS ProfilesCount FROM dbo.ClientProfiles;` وقارن بـ `SELECT COUNT(*) AS ProfilesBackupCount FROM dbo.ClientProfiles_backup_20261222;`
+2. **تأكد إن Phase 1 وPhase 2 مطبّقتين**:
    - `SELECT MigrationId FROM dbo.__EFMigrationsHistory ORDER BY MigrationId;`
-   - ???? ????: `20261220115711_Phase1ClientProfileAndPasswordPolicy`.
+   - المطلوب وجود `20261220115711_Phase1ClientProfileAndPasswordPolicy` و`20261221080410_Phase2SubscriptionsAndPayments`.
+3. **شغّل `phase3_console.sql` مرة واحدة بس** في web SQL console / SSMS على قاعدة الإنتاج: افتح `backend/migrations-sql/phase3_console.sql` وشغّله. السكربت `GO=0` و`SET XACT_ABORT ON;` ومعاملة واحدة وحماية idempotency؛ لو اتعاد التشغيل ما يكررش التغييرات.
+4. **فحوصات SELECT للتأكد (4 migrations و9 جداول جديدة فاضية)**:
+   - `SELECT MigrationId FROM dbo.__EFMigrationsHistory ORDER BY MigrationId;` (4 صفوف، آخرهم `20261222070159_Phase3WorkoutLibraryAndPlans`)
+   - `SELECT name FROM sys.tables WHERE name IN ('Exercises','WorkoutTemplates','WorkoutTemplateDays','WorkoutTemplateDayExercises','ClientWorkoutPlans','ClientWorkoutDays','ClientWorkoutDayExercises','WorkoutSessions','WorkoutSetLogs') ORDER BY name;` (9 جداول)
+   - `SELECT COUNT(*) FROM dbo.Exercises;`, `SELECT COUNT(*) FROM dbo.WorkoutTemplates;`, `SELECT COUNT(*) FROM dbo.ClientWorkoutPlans;`, `SELECT COUNT(*) FROM dbo.WorkoutSessions;`, `SELECT COUNT(*) FROM dbo.WorkoutSetLogs;` (المطلوب `0` بعد الترقية مباشرة: مفيش أي بيانات افتراضية)
+   - `SELECT COUNT(*) FROM dbo.Users;` و`SELECT COUNT(*) FROM dbo.ClientProfiles;` (نفس الأعداد قبل الترقية)
+5. **تأكد إن الباك إند القديم (اللي شغّل دلوقتي) لسه شغال**: `/api/v1/health`، `/api/v1/health/db`، Login مدرب/عميل، ونموذج التواصل. لو حصلت أي مشكلة هنا، وقّف وارجع للوراء قبل أي نشر كود.
+6. **اقفل الباك إند المحلي** (لو مفتوح) عشان ما يحصلش خلط بين النسخ المحلية والإنتاجية.
+7. **انشر الباك إند الجديد**: Stop التطبيق من MonsterASP → انشر Publish الجديد (**ما تفتحش ولا تقرأ ولا تلمس** `appsettings.Production.json`) → تأكد `Database:AutoMigrateOnStartup=false` → Start.
+8. **اختبر الباك إند بعد النشر**: `/api/v1/health`، `/api/v1/health/db`، Login مدرب/عميل، نموذج التواصل، وتأكد إن مثال على endpoint المرحلة الثالثة (مثل `GET /api/v1/coach/exercises` أو `GET /api/v1/client/workout/plan`) بيرجع `401` من غير token، و`403` لدور غلط، و`200`/`201` للدور الصح.
+9. **وبعدها بس اعمل `git push` للفرونت إند وانشره آخر حاجة**: وتأكد إن EN/AR وRTL وكل الصفحات العامة شغالة زي ما هي، وإن مفيش أي صفحة تمارين عامة.
+10. **اختياري بعد نجاح كل حاجة**: سجّل دخول المدرب → Coach → Workouts → «Starter library» → راجع المعاينة → Import (بعد مراجعة تعليمات التمارين). مفيش أي استيراد تلقائي؛ التفاصيل في `docs/STARTER_LIBRARY.md`.
 
-3. **???? side backup ??????? ?????? (??????? ????)**
-   - ???? ??????? ?? (???? ???????):
-   - `SELECT * INTO dbo.Users_backup_20261221 FROM dbo.Users;`
-   - `SELECT * INTO dbo.ClientProfiles_backup_20261221 FROM dbo.ClientProfiles;`
-   - `SELECT COUNT(*) AS UsersCount FROM dbo.Users;`
-   - `SELECT COUNT(*) AS UsersBackupCount FROM dbo.Users_backup_20261221;`
-   - `SELECT COUNT(*) AS ProfilesCount FROM dbo.ClientProfiles;`
-   - `SELECT COUNT(*) AS ProfilesBackupCount FROM dbo.ClientProfiles_backup_20261221;`
-   - ???? ??????? ?????.
+### ترتيب النشر
+1. SQL أولًا، 2. تأكيد الباك إند القديم + قفل المحلي + نشر الباك إند الجديد، 3. `git push` ونشر الفرونت إند آخر حاجة.
 
-4. **???? ?????? Phase 2 ??? ?????**
-   - ???? `backend/migrations-sql/phase2_console.sql` ?? SQL console/SSMS.
-   - ????? ??? ????? ??.
-   - ???????? ??? idempotency guard? ?? ????? ???? ?? ????? ???????.
+### الرجوع للوراء (Rollback)
+- وقّف التطبيق، خد Full Backup جديد، استعد نسخة `PrePhase3_YYYYMMDD.bak`، أعد نشر Publish القديم، ثم افحص health/login/contact. ما ترجّعش بيانات العملاء من الـ side backup إلا بعد تأكيد سبب المشكلة.
 
-5. **???? ??? ????????**
-   - `SELECT MigrationId FROM dbo.__EFMigrationsHistory WHERE MigrationId = '20261221080410_Phase2SubscriptionsAndPayments';`
-   - ???? ???? ?? ????.
-   - `SELECT name FROM sys.tables WHERE name IN ('SubscriptionPlans','Subscriptions','Payments') ORDER BY name;`
-   - ???? ???? 3 ?????.
-   - `SELECT COUNT(*) FROM dbo.Users;` ? `SELECT COUNT(*) FROM dbo.ClientProfiles;`
-   - ???? ??? ??????? ???? ??? ????????.
-
-6. **??? ????? ??? (??? ?????? ???)**
-   - Stop ?????? ?? MonsterASP.
-   - ???? ??? ????? ??? ?????? (?? ??? ?? ???? `appsettings.Production.json`).
-   - ????? ?? `Database:AutoMigrateOnStartup=false`.
-   - Start ??????.
-
-7. **Smoke test ??? ????? ???**
-   - `/api/v1/health` ???? ok.
-   - `/api/v1/health/db` ???? ok.
-   - Login ?????? ????.
-   - ???? ??????? ??????? ????? (???/?????/?????/?????/Reset Password).
-   - Contact form ????.
-   - endpoint ???????? ?????? ????? login (?? public).
-
-8. **??? ?? ????? ??? ?????**
-   - ???? git push ??????? ??? (Vercel) ???? ????? ??????????/????????? ??????? ?????.
-
-### ????? ????? (???)
-1. DB script ?????
-2. Backend ????
-3. Frontend ??? ????
-
-### ?? ???? ????? (Rollback)
-- ??? ??????.
-- ???? ??? Backup (???? ????? ??? Phase 2).
-- ???? ???? ????? ??? ???????.
-- ???? ?????? ????? health checks.
-- ??????? ???? ????? Phase 2 ?????? ??? ?? ???? ??????? ???? backup.
-
-### ?????? ????
-- ?? ?????? ???? ??? ?????? ????? (?? `phase2_prod.sql`) ???? ???? git-ignored ??????? ????? ?? commit.
+### ملاحظة
+- المرحلة الثالثة والمكتبة اتختبرت محليًا بس (146/146 اختبار باك إند، 28/28 endpoint محميين، 16/16 Playwright، 37/37 رابط فيديو متحقّق). الإنتاج ما اتختبرش ولا اتلمس. التفاصيل في `docs/reports/PHASE3_WORKOUTS_REPORT.md` و`docs/STARTER_LIBRARY.md`.

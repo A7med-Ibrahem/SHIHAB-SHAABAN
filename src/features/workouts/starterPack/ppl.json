@@ -1,0 +1,1133 @@
+{
+  "version": 1,
+  "exercises": [
+    {
+      "name": "Barbell Bench Press",
+      "muscleGroup": "Chest",
+      "equipment": "Barbell, flat bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Lie on the bench with feet flat on the floor and shoulder blades retracted.\n- Grip the bar slightly wider than shoulders; keep wrists stacked over forearms.\n- Lower the bar with control to the mid-chest, elbows at about 45 degrees.\n- Press up smoothly without bouncing the bar off the chest.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- استلقي على المقعد وقدميك مسطحة على الأرض والكتفين مجمعين لورا.\n- امسك البار أوسع من الكتفين شوية وخلي الرسغ فوق الساعد.\n- انزل البار ببطء لوسط الصدر والكوعين حوالي 45 درجة.\n- ادفع لأعلى بسلاسة من غير ارتداد البار على الصدر.",
+      "videoUrl": "https://www.youtube.com/watch?v=4Y2ZdHCOXok",
+      "videoSource": {
+        "title": "How to PROPERLY Bench Press for Growth (5 Easy Steps)",
+        "channel": "Jeremy Ethier",
+        "verified": true
+      }
+    },
+    {
+      "name": "Incline Dumbbell Press",
+      "muscleGroup": "Chest",
+      "equipment": "Dumbbells, incline bench (30 degrees)",
+      "instructions": "Starter content: reviewed by the coach before use\n- Set the bench to about 30 degrees and plant your feet firmly.\n- Hold the dumbbells above the upper chest with palms facing forward.\n- Lower slowly to the upper chest with elbows slightly tucked.\n- Press up smoothly without clanking the dumbbells together.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط المقعد حوالي 30 درجة وثبّت رجليك على الأرض.\n- امسك الأوزان فوق الجزء العلوي من الصدر والكفين لقدام.\n- انزل ببطء للجزء العلوي من الصدر والكوعين قريبين من الجسم شوية.\n- ادفع لأعلى بسلاسة من غير ما الأوزان تخبط في بعض.",
+      "videoUrl": "https://www.youtube.com/watch?v=8iPEnn-ltC8",
+      "videoSource": {
+        "title": "How To: Dumbbell Incline Chest Press",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Dumbbell Bench Press",
+      "muscleGroup": "Chest",
+      "equipment": "Dumbbells, flat bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Lie on the flat bench with feet planted and shoulder blades retracted.\n- Hold the dumbbells above the chest with palms facing forward.\n- Lower slowly to chest level with control and a neutral lower back.\n- Press up smoothly without clanking the dumbbells together.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- استلقي على المقعد المسطّح وقدميك ثابتة والكتفين مجمعين لورا.\n- امسك الأوزان فوق الصدر والكفين لقدام.\n- انزل ببطء لمستوى الصدر مع الحفاظ على ظهرك طبيعي.\n- ادفع لأعلى بسلاسة من غير ما الأوزان تخبط في بعض.",
+      "videoUrl": "https://www.youtube.com/watch?v=t1iaVBMItPo",
+      "videoSource": {
+        "title": "Dumbbell Bench Press - Perfect Form Video Tutorial",
+        "channel": "Fit Father Project - Fitness For Busy Fathers",
+        "verified": true
+      }
+    },
+    {
+      "name": "Machine Chest Press",
+      "muscleGroup": "Chest",
+      "equipment": "Chest press machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Adjust the seat so the handles line up with the middle of your chest.\n- Keep your back against the pad and feet flat on the floor.\n- Push forward with control without slamming into the stop.\n- Return slowly to a comfortable stretch.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط الكرسي عشان المقابض تكون في مستوى وسط الصدر.\n- خلي ظهرك ملاصق للمسند وقدميك مسطحة على الأرض.\n- ادفع لقدام ببطء من غير ما تخبط في الحد.\n- ارجع ببطء لمدى مريح من الشدّ.",
+      "videoUrl": "https://www.youtube.com/watch?v=P8Hx90LdGH4",
+      "videoSource": {
+        "title": "How to Use the Chest Press Machine (Proper Form)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Cable Fly",
+      "muscleGroup": "Chest",
+      "equipment": "Cable machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Set the pulleys at chest height and grip the handles.\n- Stand or sit tall with a soft bend in the elbows.\n- Bring the handles together in a smooth arc in front of your chest.\n- Return slowly with control without letting the stack drop.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط البكرات في مستوى الصدر وامسك المقابض.\n- قف أو اجلس منتصب مع ثني خفيف في الكوعين.\n- قرّب المقابض من بعض بقوس سلس قدام صدرك.\n- ارجع ببطء من غير ما الأوزان تنزل بعنف.",
+      "videoUrl": "https://www.youtube.com/watch?v=Iwe6AmxVf7o",
+      "videoSource": {
+        "title": "How To: High Cable Chest Fly",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Chest Dips",
+      "muscleGroup": "Chest",
+      "equipment": "Dip bars",
+      "instructions": "Starter content: reviewed by the coach before use\n- Grip the bars and lift your body with shoulders down and away from the ears.\n- Lean the torso slightly forward to emphasize the chest.\n- Lower with control to a comfortable depth with elbows tucked.\n- Press up smoothly; use an assisted variation if needed.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- امسك العوارض وارفع جسمك والكتفين نازلين بعيد عن الأذنين.\n- ميّل جسمك لقدام شوية عشان تركز على الصدر.\n- انزل ببطء لعمق مريح والكوعين قريبين من الجسم.\n- ادفع لأعلى بسلاسة؛ استخدم النسخة بمساعدة لو محتاج.",
+      "videoUrl": "https://www.youtube.com/watch?v=2z8JmcrW-As",
+      "videoSource": {
+        "title": "The Perfect Dip  - Do it right",
+        "channel": "Calisthenicmovement",
+        "verified": true
+      }
+    },
+    {
+      "name": "Seated Dumbbell Shoulder Press",
+      "muscleGroup": "Shoulders",
+      "equipment": "Dumbbells, bench with back support",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with your back supported and feet flat on the floor.\n- Start with the dumbbells at shoulder height, palms facing forward.\n- Press straight up with control without shrugging your shoulders.\n- Lower slowly back to shoulder height.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس وظهرك مسند وقدميك مسطحة على الأرض.\n- ابدأ والأوزان في مستوى الكتفين والكفين لقدام.\n- ادفع لفوق ببطء من غير ما ترفع كتفينك لفوق.\n- انزل ببطء لمستوى الكتفين تاني.",
+      "videoUrl": "https://www.youtube.com/watch?v=qEwKCR5JCog",
+      "videoSource": {
+        "title": "How To: Dumbbell Shoulder Press",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Barbell Overhead Press",
+      "muscleGroup": "Shoulders",
+      "equipment": "Barbell",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand tall with feet hip-width apart and brace your core.\n- Hold the bar at front rack height, elbows slightly forward of the bar.\n- Press straight up with control, moving your head out of the way as it passes.\n- Lower with control back to the starting position.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف منتصب وقدميك بعرض الورك وشدّ عضلات الجذع.\n- امسك البار قدام الكتفين والكوعين قدام البار شوية.\n- ادفع لفوق ببطء وأبعد رأسك عن البار وهو بيعدّي.\n- انزل ببطء لوضع البداية.",
+      "videoUrl": "https://www.youtube.com/watch?v=2yjwXTZQDDI",
+      "videoSource": {
+        "title": "How To: Standing Straight-Bar Military / Overhead Press",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Dumbbell Lateral Raise",
+      "muscleGroup": "Shoulders",
+      "equipment": "Dumbbells",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand tall with a soft bend in the elbows and dumbbells at your sides.\n- Raise the dumbbells out to shoulder height in a smooth arc.\n- Lead with the elbows and avoid shrugging the shoulders.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف منتصب مع ثني خفيف في الكوعين والأوزان جنبك.\n- ارفع الأوزان للجنب لمستوى الكتفين بقوس سلس.\n- ابدأ الحركة بالكوعين وخلي كتفينك نازلين.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=3VcKaXpzqRo",
+      "videoSource": {
+        "title": "How To: Dumbbell Side Lateral Raise",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Cable Lateral Raise",
+      "muscleGroup": "Shoulders",
+      "equipment": "Cable machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand sideways to a low pulley with the handle at your outer thigh.\n- Keep a soft bend in the elbow and your torso still.\n- Raise the cable out to shoulder height with control.\n- Return slowly without letting the stack jerk.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف جنب البكرة المنخفضة والمقبض عند خارج الفخذ.\n- خلي ثني خفيف في الكوع وجسمك ثابت.\n- ارفع الكابل للجنب لمستوى الكتفين ببطء.\n- ارجع ببطء من غير ما الأوزان تشدّ فجأة.",
+      "videoUrl": "https://www.youtube.com/watch?v=-CAGLnWUkWA",
+      "videoSource": {
+        "title": "How to Do Cable Lateral Raises (Start to Finish Guide)",
+        "channel": "Jacob Garcia",
+        "verified": true
+      }
+    },
+    {
+      "name": "Triceps Rope Pushdown",
+      "muscleGroup": "Triceps",
+      "equipment": "Cable machine, rope attachment",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand tall with elbows pinned close to your sides.\n- Grip the rope with palms facing each other.\n- Extend the elbows, spreading the rope ends slightly at the bottom.\n- Return slowly until forearms are near parallel to the floor.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف منتصب والكوعين ملاصقين لجنبك.\n- امسك الحبل والكفين متقابلين.\n- مدّ الكوعين وافتح طرفي الحبل شوية في الآخر.\n- ارجع ببطء لحد ما الساعدين يكونوا قريبين من مستوى الأرض.",
+      "videoUrl": "https://www.youtube.com/watch?v=vB5OHsJ3EME",
+      "videoSource": {
+        "title": "How To: Rope Push-Down",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Overhead Triceps Extension",
+      "muscleGroup": "Triceps",
+      "equipment": "Dumbbell or cable",
+      "instructions": "Starter content: reviewed by the coach before use\n- Hold one dumbbell overhead with elbows close to your head.\n- Keep your upper arms still and your core braced.\n- Bend only at the elbows to lower the weight behind your head.\n- Extend smoothly without arching the lower back.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- امسك وزن واحد فوق رأسك والكوعين قريبين من رأسك.\n- خلي أعلى الذراعين ثابتة وشدّ عضلات الجذع.\n- اثني الكوعين بس عشان تنزل الوزن ورا رأسك.\n- مدّ بسلاسة من غير ما تنحني أسفل الظهر لورا.",
+      "videoUrl": "https://www.youtube.com/watch?v=_gsUck-7M74",
+      "videoSource": {
+        "title": "How to Do a Dumbbell Tricep Extension | Arm Workout",
+        "channel": "Howcast",
+        "verified": true
+      }
+    },
+    {
+      "name": "Skull Crusher",
+      "muscleGroup": "Triceps",
+      "equipment": "EZ bar or dumbbells, flat bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Lie on a flat bench and hold the bar above your chest.\n- Keep your upper arms still as you bend the elbows.\n- Lower the bar toward the top of the head with control.\n- Extend back up smoothly; stop if you feel elbow pain.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- استلقي على مقعد مسطّح وامسك البار فوق صدرك.\n- خلي أعلى الذراعين ثابتة وأنت بتثني الكوعين.\n- انزل البار ببطء ناحية أعلى الرأس.\n- مدّ لأعلى بسلاسة؛ وقف لو حسيت بألم في الكوع.",
+      "videoUrl": "https://www.youtube.com/watch?v=d_KZxkY_0cM",
+      "videoSource": {
+        "title": "How To: Skull Crushers",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Pull-Up",
+      "muscleGroup": "Back",
+      "equipment": "Pull-up bar",
+      "instructions": "Starter content: reviewed by the coach before use\n- Hang from the bar with an overhand grip slightly wider than shoulders.\n- Start from a controlled hang with shoulders engaged.\n- Pull your chest toward the bar while keeping your body steady.\n- Lower slowly; use an assisted variation if needed.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- علّق في العارضة بمسك من فوق أوسع من الكتفين شوية.\n- ابدأ من تعليق ثابت والكتفين مشدودة.\n- اسحب صدرك ناحية العارضة وجسمك ثابت من غير تأرجح.\n- انزل ببطء؛ استخدم النسخة بمساعدة لو محتاج.",
+      "videoUrl": "https://www.youtube.com/watch?v=XB_7En-zf_M",
+      "videoSource": {
+        "title": "How to do a Perfect Pullup",
+        "channel": "FitnessFAQs",
+        "verified": true
+      }
+    },
+    {
+      "name": "Lat Pulldown",
+      "muscleGroup": "Back",
+      "equipment": "Lat pulldown machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with thighs secured and grip the bar wider than shoulders.\n- Lean back slightly and keep your chest up.\n- Pull the bar toward the upper chest, squeezing the shoulder blades down.\n- Return slowly without letting the stack drop.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس والفخذين مثبّتين وامسك البار أوسع من الكتفين.\n- ميّل لورا شوية وخلي صدرك مرفوع.\n- اسحب البار لأعلى الصدر مع تجميع لوح الكتفين لأسفل.\n- ارجع ببطء من غير ما الأوزان تنزل بعنف.",
+      "videoUrl": "https://www.youtube.com/watch?v=AOpi-p0cJkc",
+      "videoSource": {
+        "title": "Beginner's Guide: Lat Pulldown",
+        "channel": "SilverSneakers",
+        "verified": true
+      }
+    },
+    {
+      "name": "Barbell Row",
+      "muscleGroup": "Back",
+      "equipment": "Barbell",
+      "instructions": "Starter content: reviewed by the coach before use\n- Hinge at the hips with a flat back and softly bent knees.\n- Grip the bar slightly wider than shoulders and brace your core.\n- Pull the bar toward the lower ribs while keeping the back neutral.\n- Lower with control without rounding the spine.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- انحني من الوركين وظهرك مسطّح وركبتيك مثنيتين شوية.\n- امسك البار أوسع من الكتفين شوية وشدّ عضلات الجذع.\n- اسحب البار ناحية أقل الضلوع وظهرك طبيعي.\n- انزل ببطء من غير ما تقوّس ظهرك.",
+      "videoUrl": "https://www.youtube.com/watch?v=9efgcAjQe7E",
+      "videoSource": {
+        "title": "How To: Barbell Bent-Over Row",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Seated Cable Row",
+      "muscleGroup": "Back",
+      "equipment": "Cable row machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with feet on the footplate and a neutral spine.\n- Grip the handle without shrugging your shoulders.\n- Pull toward the waist, drawing the shoulder blades back and down.\n- Return slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس وقدميك على المسند وظهرك طبيعي.\n- امسك المقبض من غير ما ترفع كتفينك.\n- اسحب ناحية الخصر مع تجميع لوح الكتفين لورا وتحت.\n- ارجع ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=xQNrFHEMhI4",
+      "videoSource": {
+        "title": "Seated Cable Row | Exercise Guide",
+        "channel": "Bodybuilding.com",
+        "verified": true
+      }
+    },
+    {
+      "name": "One-Arm Dumbbell Row",
+      "muscleGroup": "Back",
+      "equipment": "Dumbbell, bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Support one hand on a bench with a flat back.\n- Keep the working elbow close to your side.\n- Pull the dumbbell toward the hip without twisting the torso.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- استند بإيد على المقعد وظهرك مسطّح.\n- خلي الكوع المستخدم قريب من جنبك.\n- اسحب الوزن ناحية الورك من غير ما تلفّ جسمك.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=roCP6wCXPqo",
+      "videoSource": {
+        "title": "How to Perfect Your Dumbbell Row | Form Check | Men's Health",
+        "channel": "Men's Health",
+        "verified": true
+      }
+    },
+    {
+      "name": "Straight-Arm Pulldown",
+      "muscleGroup": "Back",
+      "equipment": "Cable machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand facing a high pulley and hold the bar with both hands.\n- Keep a slight bend in the elbows and hinge slightly at the hips.\n- Pull the bar down in an arc toward your thighs.\n- Return slowly, keeping the same elbow angle.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف قدام البكرة العالية وامسك البار بإيدين.\n- خلي ثني خفيف في الكوعين وانحني من الوركين شوية.\n- اسحب البار لأسفل بقوس ناحية الفخذين.\n- ارجع ببطء مع نفس زاوية الكوعين.",
+      "videoUrl": "https://www.youtube.com/watch?v=WDOV2PDpkiU",
+      "videoSource": {
+        "title": "How To Straight Arm Pulldown Properly (Actually Feel Your Lats!)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Conventional Deadlift",
+      "muscleGroup": "Back",
+      "equipment": "Barbell",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand with feet under the bar, hips and knees bent, back neutral.\n- Grip the bar just outside the shins and brace your core.\n- Push through the floor and extend hips and knees together.\n- Lower with a hinge, keeping the bar close to your legs.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف وقدميك تحت البار والوركين والركبتين مثنيين وظهرك طبيعي.\n- امسك البار برّه الساقين شوية وشدّ عضلات الجذع.\n- ادفع في الأرض وافرد الوركين والركبتين مع بعض.\n- انزل بانحناء الوركين والبار قريب من رجليك.",
+      "videoUrl": "https://www.youtube.com/watch?v=XxWcirHIwVo",
+      "videoSource": {
+        "title": "How to PROPERLY Deadlift for Growth (5 Easy Steps)",
+        "channel": "Jeremy Ethier",
+        "verified": true
+      }
+    },
+    {
+      "name": "Face Pull",
+      "muscleGroup": "Shoulders",
+      "equipment": "Cable machine, rope attachment",
+      "instructions": "Starter content: reviewed by the coach before use\n- Set the pulley at upper-chest height and grip the rope.\n- Pull toward the forehead while spreading the rope ends.\n- Keep elbows high and shoulders away from the ears.\n- Return slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط البكرة في مستوى أعلى الصدر وامسك الحبل.\n- اسحب ناحية الجبهة مع فتح طرفي الحبل.\n- خلي الكوعين مرتفعين والكتفين بعيد عن الأذنين.\n- ارجع ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=3pToT5_DUiY",
+      "videoSource": {
+        "title": "How To Properly Perform Face Pulls For Rear Delts / Fix Your Form",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Reverse Pec Deck",
+      "muscleGroup": "Shoulders",
+      "equipment": "Reverse pec deck / rear delt machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Adjust the seat so the handles are at shoulder height.\n- Keep your chest against the pad and shoulders relaxed.\n- Move the arms back in a smooth arc without shrugging.\n- Return slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط الكرسي عشان المقابض في مستوى الكتفين.\n- خلي صدرك على المسند والكتفين مرتخية.\n- حرّك إيديك لورا بقوس سلس من غير رفع الكتفين.\n- ارجع ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=dC7jhEk-29A",
+      "videoSource": {
+        "title": "How to PROPERLY Reverse Pec Deck Fly (DO THIS)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Barbell Curl",
+      "muscleGroup": "Biceps",
+      "equipment": "Barbell (straight or EZ)",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand tall with elbows close to your sides.\n- Curl the bar upward without swinging your torso.\n- Pause briefly at the top without rolling shoulders forward.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف منتصب والكوعين قريبين من جنبك.\n- ارفع البار لأعلى من غير ما ترجّح جسمك.\n- اسكت لحظة في الأعلى من غير ما تدحرج كتفينك لقدام.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=kwG2ipFRgfo",
+      "videoSource": {
+        "title": "How to Do a Barbell Curl | Arm Workout",
+        "channel": "Howcast",
+        "verified": true
+      }
+    },
+    {
+      "name": "Hammer Curl",
+      "muscleGroup": "Biceps",
+      "equipment": "Dumbbells",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand with a neutral grip, palms facing each other.\n- Keep your elbows at your sides and curl up without swinging.\n- Lower slowly with control.\n- Keep your shoulders steady throughout.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف بمسك محايد والكفين متقابلين.\n- خلي الكوعين جنبك وارفع من غير تأرجح.\n- انزل ببطء وتحكّم.\n- خلي كتفينك ثابتة طول الحركة.",
+      "videoUrl": "https://www.youtube.com/watch?v=zC3nLlEvin4",
+      "videoSource": {
+        "title": "How To: Dumbbell Hammer Curl",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Incline Dumbbell Curl",
+      "muscleGroup": "Biceps",
+      "equipment": "Dumbbells, incline bench (45 degrees)",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit back on an incline bench with arms hanging at your sides.\n- Keep your elbows steady and palms facing forward or neutral.\n- Curl the dumbbells up without swinging the upper arms.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس على المقعد المائل وإيديك معلّقة جنبك.\n- خلي الكوعين ثابتة والكفين لقدام أو محايدين.\n- ارفع الأوزان لأعلى من غير ما ترفع أعلى الذراعين.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=soxrZlIl35U",
+      "videoSource": {
+        "title": "How To: Seated Incline Dumbbell Bicep Curl",
+        "channel": "ScottHermanFitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Barbell Back Squat",
+      "muscleGroup": "Quadriceps",
+      "equipment": "Barbell, squat rack",
+      "instructions": "Starter content: reviewed by the coach before use\n- Place the bar across your upper back and brace your core.\n- Unrack and step back, feet about shoulder-width apart.\n- Sit between your hips with knees tracking over toes and a neutral spine.\n- Drive through the whole foot to stand tall.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- حطّ البار على أعلى الظهر وشدّ عضلات الجذع.\n- ارفع البار من الحامل وارجع خطوة وقدميك بعرض الكتفين.\n- انزل بين الوركين والركبتين في اتجاه أصابع القدم وظهرك طبيعي.\n- ادفع بباطن القدم كلها عشان تقف منتصب.",
+      "videoUrl": "https://www.youtube.com/watch?v=gcNh17Ckjgg",
+      "videoSource": {
+        "title": "How to PROPERLY Squat for Growth (4 Easy Steps)",
+        "channel": "Jeremy Ethier",
+        "verified": true
+      }
+    },
+    {
+      "name": "Leg Press",
+      "muscleGroup": "Quadriceps",
+      "equipment": "Leg press machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with back and head against the pad and feet flat on the platform.\n- Unlock the safety stops and keep knees tracking over toes.\n- Lower until hips come close to the seat without the lower back lifting.\n- Push through the whole foot without locking the knees hard.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس وظهرك ورأسك على المسند وقدميك مسطحة على المنصة.\n- افتح الأمان وخلي الركبتين في اتجاه أصابع القدم.\n- انزل لحد ما الوركين يقربوا من الكرسي من غير أسفل الظهر يرتفع.\n- ادفع بباطن القدم كلها من غير ما تقفل الركبتين بقوة.",
+      "videoUrl": "https://www.youtube.com/watch?v=K5n2vg3oZa4",
+      "videoSource": {
+        "title": "How to PROPERLY Leg Press (FIX YOUR FORM NOW)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Leg Extension",
+      "muscleGroup": "Quadriceps",
+      "equipment": "Leg extension machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Adjust the seat so the knee joint lines up with the machine pivot.\n- Keep your back against the pad and hold the handles.\n- Extend your legs smoothly without jerking the weight.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- ظبط الكرسي عشان مفصل الركبة يكون في مستوى محور الجهاز.\n- خلي ظهرك على المسند وامسك المقابض.\n- افرد رجليك بسلاسة من غير ما تنتزع الوزن.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=ljO4jkwv8wQ",
+      "videoSource": {
+        "title": "How To Do Leg Extensions With Perfect Technique (Grow Every Quad Head)",
+        "channel": "Jeff Nippard",
+        "verified": true
+      }
+    },
+    {
+      "name": "Bulgarian Split Squat",
+      "muscleGroup": "Quadriceps",
+      "equipment": "Dumbbells, bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Rest your rear foot on a bench and take a comfortable stance.\n- Hold dumbbells at your sides and keep your torso upright.\n- Lower until the front knee bends comfortably over the toes.\n- Push through the front foot to stand; switch legs after the set.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- حطّ رجلك الخلفية على المقعد وخذ وقفة مريحة.\n- امسك الأوزان جنبك وخلي جسمك منتصب.\n- انزل لحد ما الركبة الأمامية تنثني بشكل مريح فوق أصابع القدم.\n- ادفع بالرجل الأمامية عشان تقف؛ بدّل الرجلين بعد المجموعة.",
+      "videoUrl": "https://www.youtube.com/watch?v=SkNsa3eBwLA",
+      "videoSource": {
+        "title": "How to do the BULGARIAN SPLIT SQUAT! | 2 Minute Tutorial",
+        "channel": "Max Euceda",
+        "verified": true
+      }
+    },
+    {
+      "name": "Romanian Deadlift",
+      "muscleGroup": "Hamstrings",
+      "equipment": "Barbell or dumbbells",
+      "instructions": "Starter content: reviewed by the coach before use\n- Stand with feet hip-width, knees softly bent, and a neutral spine.\n- Hold the weight in front of your thighs and push your hips back.\n- Lower until you feel a hamstring stretch, keeping the weight close.\n- Drive the hips forward to stand tall.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- قف وقدميك بعرض الورك والركبتين مثنيتين شوية وظهرك طبيعي.\n- امسك الوزن قدام الفخذين وادفع الوركين لورا.\n- انزل لحد ما تحس ب شدّ في الفخذ الخلفي والوزن قريب من رجليك.\n- ادفع الوركين لقدام عشان تقف منتصب.",
+      "videoUrl": "https://www.youtube.com/watch?v=_oyxCn2iSjU",
+      "videoSource": {
+        "title": "HOW TO DO ROMANIAN DEADLIFTS (RDLs): Build Beefy Hamstrings With Perfect Technique",
+        "channel": "Jeff Nippard",
+        "verified": true
+      }
+    },
+    {
+      "name": "Lying Leg Curl",
+      "muscleGroup": "Hamstrings",
+      "equipment": "Lying leg curl machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Lie face down with the pad above your ankles and hips on the bench.\n- Hold the handles and keep your hips down.\n- Curl the pad toward your glutes with control.\n- Return slowly without letting the stack drop.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- استلقي على بطنك والأسطوانة فوق الكاحلين والوركين على المقعد.\n- امسك المقابض وخلي وركيك نازلين على المقعد.\n- اسحب الأسطوانة ناحية الأرداف ببطء.\n- ارجع ببطء من غير ما الأوزان تنزل بعنف.",
+      "videoUrl": "https://www.youtube.com/watch?v=vl5nUdE9mWM",
+      "videoSource": {
+        "title": "How to Lying Leg Curl | Proper Technique, Set Up, & Mistakes",
+        "channel": "Physique Development",
+        "verified": true
+      }
+    },
+    {
+      "name": "Seated Leg Curl",
+      "muscleGroup": "Hamstrings",
+      "equipment": "Seated leg curl machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with the pad behind your lower legs and adjust the thigh pad.\n- Hold the handles and keep your torso steady.\n- Curl your legs back toward the seat with control.\n- Return slowly without snapping the knees straight.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس والأسطوانة ورا أسفل الساقين وظبط مسند الفخذ.\n- امسك المقابض وخلي جسمك ثابت.\n- اسحب رجليك لورا ناحية الكرسي ببطء.\n- ارجع ببطء من غير ما تفرد الركبتين بعنف.",
+      "videoUrl": "https://www.youtube.com/watch?v=Wy1SwoY2aaQ",
+      "videoSource": {
+        "title": "How to PROPERLY Seated Hamstring Curl (FIX THIS NOW)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Hip Thrust",
+      "muscleGroup": "Glutes",
+      "equipment": "Barbell, bench",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with your upper back against a bench and the bar across your hips.\n- Plant your feet flat and tuck your chin slightly.\n- Drive through your heels to raise your hips until torso and thighs align.\n- Pause briefly, then lower with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس وأعلى ظهرك على المقعد والبار على الوركين.\n- ثبّت رجليك على الأرض وخلي ذقنك نازلة شوية.\n- ادفع بالكعبين عشان ترفع الوركين لحد ما الجذع والفخذين يكونوا على خط واحد.\n- اسكت لحظة وبعدين انزل ببطء.",
+      "videoUrl": "https://www.youtube.com/watch?v=LM8XHLYJoYs",
+      "videoSource": {
+        "title": "Proper Hip Thrust Form",
+        "channel": "Bret Contreras Glute Guy",
+        "verified": true
+      }
+    },
+    {
+      "name": "Standing Calf Raise",
+      "muscleGroup": "Calves",
+      "equipment": "Calf raise machine or dumbbells",
+      "instructions": "Starter content: reviewed by the coach before use\n- Place the balls of your feet on the step with heels hanging off.\n- Keep your knees softly bent and your torso steady.\n- Rise onto your toes as high as comfortable and pause briefly.\n- Lower slowly for a full stretch.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- حطّ مقدمة قدميك على الدرجة والكعبين معلّقين.\n- خلي الركبتين مثنيتين شوية وجسمك ثابت.\n- ارتفع على أصابع القدم لأعلى مدى مريح واسكت لحظة.\n- انزل ببطء عشان تحصل على شدّ كامل.",
+      "videoUrl": "https://www.youtube.com/watch?v=SVtg-1loH4c",
+      "videoSource": {
+        "title": "How to PROPERLY Standing Calf Raise | Tips & Common Mistakes",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Seated Calf Raise",
+      "muscleGroup": "Calves",
+      "equipment": "Seated calf raise machine",
+      "instructions": "Starter content: reviewed by the coach before use\n- Sit with the balls of your feet on the footplate and knees under the pads.\n- Lift your heels as high as comfortable with control.\n- Pause briefly at the top.\n- Lower slowly for a full stretch.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس ومقدمة قدميك على المسند والركبتين تحت الوسائد.\n- ارفع كعبينك لأعلى مدى مريح ببطء.\n- اسكت لحظة في الأعلى.\n- انزل ببطء عشان تحصل على شدّ كامل.",
+      "videoUrl": "https://www.youtube.com/watch?v=6O5hh1rBtx8",
+      "videoSource": {
+        "title": "How to PROPERLY Calf Raise (SEATED CALF RAISE TIPS)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    },
+    {
+      "name": "Hanging Leg Raise",
+      "muscleGroup": "Core",
+      "equipment": "Pull-up bar",
+      "instructions": "Starter content: reviewed by the coach before use\n- Hang from a bar with a controlled, steady body.\n- Brace your core before you move.\n- Raise your legs with bent knees toward hip height.\n- Lower slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- علّق في العارضة وجسمك ثابت من غير تأرجح.\n- شدّ عضلات الجذع قبل ما تبدأ الحركة.\n- ارفع رجليك والركبتين مثنيتين ناحية مستوى الوركين.\n- انزل ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=Pr1ieGZ5atk",
+      "videoSource": {
+        "title": "Hanging Leg Raise | HOW-TO",
+        "channel": "ATHLEAN-X™",
+        "verified": true
+      }
+    },
+    {
+      "name": "Cable Crunch",
+      "muscleGroup": "Core",
+      "equipment": "Cable machine, rope attachment",
+      "instructions": "Starter content: reviewed by the coach before use\n- Kneel facing the cable and hold the rope near your head.\n- Keep your hips steady and curl your torso forward.\n- Bring your elbows toward your thighs as you exhale.\n- Return slowly with control.\n\nمحتوى اساسي: لازم المدرب يراجعه قبل الاستخدام\n- اجلس على ركبتيك قدام الكابل وامسك الحبل جنب رأسك.\n- خلي وركيك ثابتة ولفّ جذعك لقدام.\n- قرّب الكوعين من الفخذين وأنت بتطلّع النفس.\n- ارجع ببطء وتحكّم.",
+      "videoUrl": "https://www.youtube.com/watch?v=AV5PmZJIrrw",
+      "videoSource": {
+        "title": "How to PROPERLY Cable Crunch to Shape Your Abs (How to Kneeling Cable Abdominal Crunch)",
+        "channel": "Colossus Fitness",
+        "verified": true
+      }
+    }
+  ],
+  "templates": [
+    {
+      "name": "PPL - 3 Days (Push / Pull / Legs)",
+      "description": "Starter template. The coach adjusts volume, exercise choice and progression to each client.\nقالب اساسي. المدرب يظبط الحجم واختيار التمارين والتطور حسب كل عميل.",
+      "days": [
+        {
+          "name": "Push",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Barbell Bench Press",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 8,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Incline Dumbbell Press",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Dumbbell Shoulder Press",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Cable Fly",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Dumbbell Lateral Raise",
+              "sets": 4,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Triceps Rope Pushdown",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Overhead Triceps Extension",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Pull",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Pull-Up",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Barbell Row",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Cable Row",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Face Pull",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Barbell Curl",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Hammer Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Legs",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Barbell Back Squat",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 8,
+              "restSeconds": 150,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Romanian Deadlift",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Leg Press",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Lying Leg Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Standing Calf Raise",
+              "sets": 4,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Hanging Leg Raise",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PPL - 6 Days (A/B)",
+      "description": "Starter template. The coach adjusts volume, exercise choice and progression to each client.\nقالب اساسي. المدرب يظبط الحجم واختيار التمارين والتطور حسب كل عميل.",
+      "days": [
+        {
+          "name": "Push A",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Barbell Bench Press",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 8,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Incline Dumbbell Press",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Dumbbell Shoulder Press",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Cable Fly",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Dumbbell Lateral Raise",
+              "sets": 4,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Triceps Rope Pushdown",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Overhead Triceps Extension",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Pull A",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Pull-Up",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Barbell Row",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Cable Row",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Face Pull",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Barbell Curl",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Hammer Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Legs A",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Barbell Back Squat",
+              "sets": 4,
+              "repsMin": 6,
+              "repsMax": 8,
+              "restSeconds": 150,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Romanian Deadlift",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 10,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Leg Press",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Lying Leg Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Standing Calf Raise",
+              "sets": 4,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Hanging Leg Raise",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Push B",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Dumbbell Bench Press",
+              "sets": 4,
+              "repsMin": 8,
+              "repsMax": 10,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Barbell Overhead Press",
+              "sets": 3,
+              "repsMin": 6,
+              "repsMax": 8,
+              "restSeconds": 120,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Machine Chest Press",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Cable Lateral Raise",
+              "sets": 4,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Chest Dips",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": "Use an assisted variation if needed"
+            },
+            {
+              "exerciseName": "Skull Crusher",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Pull B",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Conventional Deadlift",
+              "sets": 3,
+              "repsMin": 4,
+              "repsMax": 6,
+              "restSeconds": 180,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Lat Pulldown",
+              "sets": 4,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "One-Arm Dumbbell Row",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": "Each side"
+            },
+            {
+              "exerciseName": "Straight-Arm Pulldown",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Reverse Pec Deck",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Incline Dumbbell Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        },
+        {
+          "name": "Legs B",
+          "notes": "Warm up before working sets. / اعمل إحماء قبل المجموعات الأساسية.",
+          "exercises": [
+            {
+              "exerciseName": "Bulgarian Split Squat",
+              "sets": 3,
+              "repsMin": 8,
+              "repsMax": 10,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": "Each leg"
+            },
+            {
+              "exerciseName": "Hip Thrust",
+              "sets": 4,
+              "repsMin": 8,
+              "repsMax": 12,
+              "restSeconds": 90,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Leg Extension",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Leg Curl",
+              "sets": 3,
+              "repsMin": 10,
+              "repsMax": 12,
+              "restSeconds": 75,
+              "targetRpe": 9,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Seated Calf Raise",
+              "sets": 4,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            },
+            {
+              "exerciseName": "Cable Crunch",
+              "sets": 3,
+              "repsMin": 12,
+              "repsMax": 15,
+              "restSeconds": 60,
+              "targetRpe": 8,
+              "tempo": null,
+              "supersetGroup": null,
+              "notes": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

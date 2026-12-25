@@ -49,3 +49,16 @@ export const routePaths = {
 export function toCoachClientProfile(clientId: string): string {
   return `${routePaths.coach.clients}/${encodeURIComponent(clientId)}`
 }
+
+export function toWorkoutBuilder(params: {
+  mode: 'template' | 'plan'
+  templateId?: string
+  planId?: string
+  clientId?: string
+}): string {
+  const sp = new URLSearchParams({ mode: params.mode })
+  if (params.templateId) sp.set('templateId', params.templateId)
+  if (params.planId) sp.set('planId', params.planId)
+  if (params.clientId) sp.set('clientId', params.clientId)
+  return `${routePaths.coach.workoutBuilder}?${sp.toString()}`
+}
